@@ -2,7 +2,9 @@
 
 Zoom from a whole computer down to a single 0 or 1. Ten interactive levels, English and Japanese, light and dark.
 
-**Live:** _(deploy pending)_
+![Adder level](docs/screenshot.png)
+
+**Live:** https://vipulkumar90.github.io/bits-to-brains/
 
 ## Levels
 OS, CPU, GPU, memory and bus, mux and decoder, adder, multiplier, logic gates, transistor, bit.
