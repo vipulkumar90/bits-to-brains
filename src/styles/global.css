@@ -249,7 +249,10 @@ svg text {
 }
 @media (max-width: 899px) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail ol {
+    min-width: 0;
   }
   .rail {
     position: sticky;
@@ -281,3 +284,5 @@ svg text {
     animation-duration: 1ms !important;
   }
 }
+
+.mono ol, ol.mono { padding-left: 3ch; }

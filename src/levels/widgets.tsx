@@ -49,7 +49,7 @@ export function CpuWidget() {
   return (
     <div>
       <p className="label">{t('lvl.cpu.prog')}</p>
-      <ol className="mono" style={{ paddingLeft: '2ch' }}>
+      <ol className="mono" style={{ paddingLeft: '3ch' }}>
         {DEMO_PROGRAM.map((p, i) => (
           <li key={i} className={i === s.pc && !s.halted ? 'on' : ''}>
             {p.op}{' '}
