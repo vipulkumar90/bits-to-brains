@@ -1,0 +1,130 @@
+{
+  "meta": { "title": "Bits to Brains" },
+  "ui": {
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "lang": "Language",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "analogy": "Think of it like this",
+    "reset": "Reset",
+    "step": "Step",
+    "run": "Run",
+    "levelOf": "Level {{n}} of 10",
+    "home": "Bits to Brains"
+  },
+  "home": {
+    "title": "From a whole computer down to a single 0 or 1",
+    "lead": "Ten steps, each one a smaller piece of the one before. Every step has something to touch. No background needed.",
+    "start": "Start at the top"
+  },
+  "lvl": {
+    "os": {
+      "name": "Operating system",
+      "idea": "The boss that lets many programs share one machine.",
+      "analogy": "A restaurant manager. Cooks (apps) never walk into the pantry themselves; they ask the manager, who knows where everything is and who is next in line.",
+      "tip": "Tap an app to see what it asks for.",
+      "app": { "browser": "Browser", "game": "Game", "notes": "Notes" },
+      "ask": { "browser": "Get a web page", "game": "Draw a frame and play a sound", "notes": "Save a file" },
+      "res": { "browser": "Network card", "game": "Graphics card, speakers", "notes": "Disk" },
+      "flow": "{{app}} asks the OS: \"{{ask}}\". The OS checks it is allowed, then uses: {{res}}. It hands the result back."
+    },
+    "cpu": {
+      "name": "CPU",
+      "idea": "A very fast worker that does one tiny instruction at a time, billions of times a second.",
+      "analogy": "A cook following a recipe card: read the line, understand it, do it, move to the next line.",
+      "tip": "Press Step. Watch fetch, decode, execute repeat.",
+      "phase": {
+        "fetch": "Fetch: read the next instruction",
+        "decode": "Decode: work out what it means",
+        "execute": "Execute: do it"
+      },
+      "regs": "Registers (tiny notepad)",
+      "mem": "Memory",
+      "prog": "Program: 5 + 3, save the answer",
+      "done": "Halted. Memory cell 0 holds 8."
+    },
+    "gpu": {
+      "name": "GPU",
+      "idea": "Thousands of simple workers doing the same job on different pixels at once.",
+      "analogy": "One expert painter versus a crowd of 64 people each painting one square of a mural.",
+      "tip": "Press Run to race them.",
+      "cpu": "CPU: 4 workers",
+      "gpu": "GPU: 64 workers",
+      "ticks": "{{n}} rounds"
+    },
+    "bus": {
+      "name": "Memory and bus",
+      "idea": "Memory remembers; the bus is the set of wires that carries addresses and data.",
+      "analogy": "A street of numbered mailboxes. The address wires say which box, the data wires carry the letter.",
+      "tip": "Set the address bits, then read or write.",
+      "addr": "Address wires",
+      "data": "Data wires",
+      "read": "Read",
+      "write": "Write 1 more",
+      "cell": "Cell {{n}}"
+    },
+    "mux": {
+      "name": "Mux and decoder",
+      "idea": "A mux picks one of many inputs. A decoder turns a number into one lit wire.",
+      "analogy": "A railway switch: select bits point the track so exactly one train gets through.",
+      "tip": "Flip the select bits and watch which input reaches the output.",
+      "inputs": "Inputs",
+      "sel": "Select",
+      "out": "Output",
+      "dec": "Decoder lines"
+    },
+    "adder": {
+      "name": "Adder",
+      "idea": "Addition built from gates: each column adds two bits plus a carry.",
+      "analogy": "Adding on paper. 9 + 1 makes 0 and carry 1. Binary does the same at 1 + 1.",
+      "tip": "Try 1 + 1 in the rightmost column.",
+      "a": "A",
+      "b": "B",
+      "carry": "carry",
+      "sum": "sum",
+      "overflow": "Overflow: the answer does not fit in 4 bits."
+    },
+    "multiplier": {
+      "name": "Multiplier",
+      "idea": "Multiplying is shifting and adding. Each 1 in the second number adds a shifted copy of the first.",
+      "analogy": "Long multiplication from school, but every digit is 0 or 1 so there is no times table.",
+      "tip": "Drag the sliders.",
+      "x": "Multiplicand",
+      "y": "Multiplier",
+      "row": "bit {{i}} is {{b}}: add",
+      "total": "Total"
+    },
+    "gates": {
+      "name": "Logic gates",
+      "idea": "A gate takes bits in and gives one bit out, by a fixed rule.",
+      "analogy": "AND is two keys on one door. OR is two doors to one room. XOR is a hallway light with a switch at each end.",
+      "tip": "Pick a gate, flip the inputs, find the lit row.",
+      "pick": "Gate",
+      "truth": "Truth table",
+      "in": "in",
+      "out": "out",
+      "nand": "NAND alone can build every other gate, so chips are mostly NAND."
+    },
+    "transistor": {
+      "name": "Transistor",
+      "idea": "A switch that is flipped by electricity instead of a finger.",
+      "analogy": "A tap controlled by another tap. A small flow decides whether a big flow passes.",
+      "tip": "Switch the gate on. Then try series and parallel.",
+      "mode": { "single": "One switch", "series": "Two in a row = AND", "parallel": "Two side by side = OR" },
+      "lamp": "Lamp",
+      "gate": "Gate {{n}}",
+      "fact": "A modern chip holds billions of these, each only tens of nanometres wide."
+    },
+    "bit": {
+      "name": "Bit",
+      "idea": "The smallest unit: a wire that is low (0) or high (1). Everything else is made of many of them.",
+      "analogy": "A light switch. One switch says little. Eight in a row can name any number from 0 to 255, or a letter.",
+      "tip": "Flip the eight bits.",
+      "value": "Number",
+      "char": "As a letter (ASCII)",
+      "volts": "Roughly {{v}} volt on the wire"
+    }
+  }
+}

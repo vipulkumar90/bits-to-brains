@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f0e" />
+    <meta name="description" content="Zoom from an operating system down to a single 0 or 1. Interactive, English and Japanese." />
+    <title>Bits to Brains</title>
+    <script>
+      /* Set theme + language before first paint (no flash). Keys are b2b- prefixed: github.io sites share localStorage. */
+      try {
+        var t = localStorage.getItem('b2b-theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+        var l = localStorage.getItem('b2b-lang') || navigator.language || 'en'
+        document.documentElement.lang = l.indexOf('ja') === 0 ? 'ja' : 'en'
+      } catch (e) { document.documentElement.dataset.theme = 'dark' }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

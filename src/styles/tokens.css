@@ -1,0 +1,37 @@
+/* Design tokens. Mood: a bench oscilloscope in a quiet lab. One accent = "signal" green = a bit that is ON (1). */
+:root {
+  --font-display: 'Space Grotesk', 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --font-text: 'Inter Tight', 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --r: 4px;
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-3: clamp(2rem, 1.4rem + 3vw, 3.75rem);
+  --step-4: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+}
+[data-theme='dark'] {
+  --bg: #0b0f0e;
+  --surface: #121917;
+  --text: #dfe8e2;
+  --muted: #86968e;
+  --accent: #5df2a6;
+  --on-accent: #04130b;
+  --off: #3a4742;
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #e4e9e6;
+  --surface: #f1f4f2;
+  --text: #0f1714;
+  --muted: #4f5d56;
+  --accent: #0b7a4b;
+  --on-accent: #f1f4f2;
+  --off: #9aa8a1;
+  color-scheme: light;
+}
+:root {
+  --line: color-mix(in srgb, var(--text) 14%, transparent);
+}

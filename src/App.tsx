@@ -1,0 +1,117 @@
+import { NavLink, Navigate, Route, Routes, Link, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { LANGUAGES } from './i18n'
+import { useTheme } from './theme/useTheme'
+import { LEVELS } from './levels/registry'
+
+/** Home: one big statement and a way in. Signature element is the depth gauge on the left. */
+function Home() {
+  const { t } = useTranslation()
+  return (
+    <>
+      <h1 className="level-title">{t('home.title')}</h1>
+      <p className="idea">{t('home.lead')}</p>
+      <p>
+        <Link className="btn" style={{ display: 'inline-flex', alignItems: 'center' }} to={`/${LEVELS[0].id}`}>
+          {t('home.start')}
+        </Link>
+      </p>
+    </>
+  )
+}
+
+/** One level page: idea, widget, analogy, and zoom links to the neighbours. */
+function LevelPage() {
+  const { id } = useParams()
+  const { t } = useTranslation()
+  const i = LEVELS.findIndex((l) => l.id === id)
+  if (i < 0) return <Navigate to="/" replace />
+  const { Widget, size } = LEVELS[i]
+  const prev = LEVELS[i - 1]
+  const next = LEVELS[i + 1]
+  return (
+    <article>
+      <p className="level-kicker">
+        {t('ui.levelOf', { n: i + 1 })} · {size}
+      </p>
+      <h1 className="level-title">{t(`lvl.${id}.name`)}</h1>
+      <p className="idea">{t(`lvl.${id}.idea`)}</p>
+      <div className="grid2">
+        <section className="widget" aria-label={t(`lvl.${id}.name`)}>
+          <p className="label">{t(`lvl.${id}.tip`)}</p>
+          <Widget />
+        </section>
+        <aside className="analogy">
+          <h3>{t('ui.analogy')}</h3>
+          <p>{t(`lvl.${id}.analogy`)}</p>
+        </aside>
+      </div>
+      <nav className="hop" aria-label="zoom">
+        {prev ? (
+          <Link to={`/${prev.id}`}>
+            {t('ui.zoomOut')}: {t(`lvl.${prev.id}.name`)}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link to={`/${next.id}`}>
+            {t('ui.zoomIn')}: {t(`lvl.${next.id}.name`)}
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </article>
+  )
+}
+
+export default function App() {
+  const { t, i18n } = useTranslation()
+  const { theme, toggle } = useTheme()
+  const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
+  return (
+    <div className="app">
+      <nav className="rail" aria-label="levels">
+        <ol>
+          {LEVELS.map((l, i) => (
+            <li key={l.id}>
+              <NavLink to={`/${l.id}`} aria-label={t(`lvl.${l.id}.name`)}>
+                <span className="tick" aria-hidden />
+                <span>
+                  <span className="num">{String(i + 1).padStart(2, '0')}</span>{' '}
+                  <span className="name">{t(`lvl.${l.id}.name`)}</span>
+                </span>
+              </NavLink>
+            </li>
+          ))}
+        </ol>
+        <p className="scale" aria-hidden>
+          30 cm → 0|1
+        </p>
+      </nav>
+      <main>
+        <div className="topbar">
+          <button className="btn" onClick={toggle} aria-label={t('ui.theme')}>
+            {theme === 'dark' ? t('ui.light') : t('ui.dark')}
+          </button>
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              className="btn"
+              aria-pressed={lang === l.code}
+              lang={l.code}
+              onClick={() => void i18n.changeLanguage(l.code)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/:id" element={<LevelPage />} />
+        </Routes>
+      </main>
+    </div>
+  )
+}
