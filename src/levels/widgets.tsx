@@ -71,7 +71,7 @@ export function CpuWidget() {
         <button className="btn" onClick={() => setS((c) => step(c, DEMO_PROGRAM))} disabled={s.halted}>
           {t('ui.step')}
         </button>
-        <button className="btn" aria-pressed={auto} onClick={() => setAuto((a) => !a)}>
+        <button className="btn" aria-pressed={auto && !s.halted} onClick={() => setAuto((a) => !a)}>
           {t('ui.run')}
         </button>
         <button
@@ -94,10 +94,11 @@ export function GpuWidget() {
   const [ticks, setTicks] = useState(0)
   const [running, setRunning] = useState(false)
   useEffect(() => {
-    if (!running) return
-    const id = setInterval(() => setTicks((n) => (n * 4 >= TOTAL ? n : n + 1)), 120)
+    // Timer only runs until the slower (CPU) grid is full; derived, so no setState in the effect.
+    if (!running || ticks * 4 >= TOTAL) return
+    const id = setInterval(() => setTicks((n) => n + 1), 120)
     return () => clearInterval(id)
-  }, [running])
+  }, [running, ticks])
   const grid = (workers: number, label: string) => {
     const done = Math.min(TOTAL, ticks * workers)
     return (
@@ -446,7 +447,7 @@ export function BitWidget() {
       <p className="readout">
         {t('lvl.bit.char')}: <span className="on">{printable ? String.fromCharCode(n) : '·'}</span>
       </p>
-      <p className="label">{t('lvl.bit.volts', { v: '0 / 1' })}</p>
+      <p className="label">{t('lvl.bit.volts')}</p>
     </div>
   )
 }

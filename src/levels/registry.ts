@@ -26,7 +26,7 @@ export const LEVELS: LevelDef[] = [
   { id: 'gpu', size: '3 cm', Widget: GpuWidget },
   { id: 'bus', size: '1 mm', Widget: BusWidget },
   { id: 'mux', size: '100 µm', Widget: MuxWidget },
-  { id: 'adder', size: '20 µm', Widget: AdderWidget },
+  { id: 'adder', size: '50 µm', Widget: AdderWidget },
   { id: 'multiplier', size: '50 µm', Widget: MultiplierWidget },
   { id: 'gates', size: '1 µm', Widget: GatesWidget },
   { id: 'transistor', size: '20 nm', Widget: TransistorWidget },

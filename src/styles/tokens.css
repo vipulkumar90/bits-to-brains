@@ -19,7 +19,7 @@
   --muted: #86968e;
   --accent: #5df2a6;
   --on-accent: #04130b;
-  --off: #3a4742;
+  --off: #5a6b64;
   color-scheme: dark;
 }
 [data-theme='light'] {
@@ -27,9 +27,9 @@
   --surface: #f1f4f2;
   --text: #0f1714;
   --muted: #4f5d56;
-  --accent: #0b7a4b;
+  --accent: #086a40;
   --on-accent: #f1f4f2;
-  --off: #9aa8a1;
+  --off: #6f7f77;
   color-scheme: light;
 }
 :root {

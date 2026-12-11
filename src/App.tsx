@@ -32,7 +32,7 @@ function LevelPage() {
   return (
     <article>
       <p className="level-kicker">
-        {t('ui.levelOf', { n: i + 1 })} · {size}
+        {t('ui.levelOf', { n: i + 1, total: LEVELS.length })} · {size}
       </p>
       <h1 className="level-title">{t(`lvl.${id}.name`)}</h1>
       <p className="idea">{t(`lvl.${id}.idea`)}</p>
@@ -46,7 +46,7 @@ function LevelPage() {
           <p>{t(`lvl.${id}.analogy`)}</p>
         </aside>
       </div>
-      <nav className="hop" aria-label="zoom">
+      <nav className="hop" aria-label={t('ui.zoom')}>
         {prev ? (
           <Link to={`/${prev.id}`}>
             {t('ui.zoomOut')}: {t(`lvl.${prev.id}.name`)}
@@ -72,7 +72,7 @@ export default function App() {
   const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
   return (
     <div className="app">
-      <nav className="rail" aria-label="levels">
+      <nav className="rail" aria-label={t('ui.levels')}>
         <ol>
           {LEVELS.map((l, i) => (
             <li key={l.id}>
@@ -92,7 +92,7 @@ export default function App() {
       </nav>
       <main>
         <div className="topbar">
-          <button className="btn" onClick={toggle} aria-label={t('ui.theme')}>
+          <button className="btn" onClick={toggle}>
             {theme === 'dark' ? t('ui.light') : t('ui.dark')}
           </button>
           {LANGUAGES.map((l) => (

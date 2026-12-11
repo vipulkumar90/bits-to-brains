@@ -19,7 +19,8 @@ export function BitLamp({ value }: { value: BitT }) {
   return (
     <span
       className={`bit${value ? ' on' : ''}`}
-      aria-pressed={value === 1}
+      role="img"
+      aria-label={String(value)}
       style={{ display: 'inline-grid', placeItems: 'center', pointerEvents: 'none' }}
     >
       {value}

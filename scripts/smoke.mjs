@@ -22,7 +22,7 @@ await p.reload()
 if ((await p.evaluate(() => document.documentElement.lang)) !== 'ja') fail('lang did not persist')
 // Theme toggle persists.
 const before = await p.evaluate(() => document.documentElement.dataset.theme)
-await p.getByRole('button', { name: /テーマ|Theme/ }).click()
+await p.getByRole('button', { name: /^(Light|Dark|ライト|ダーク)$/ }).click()
 await p.reload()
 if ((await p.evaluate(() => document.documentElement.dataset.theme)) === before) fail('theme did not persist')
 // Widget behaves: adder 1+1 = 2.

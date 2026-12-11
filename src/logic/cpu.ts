@@ -1,5 +1,5 @@
 /**
- * A toy CPU for teaching: 2 registers, 8 memory cells, 5 instructions.
+ * A toy CPU for teaching: 2 registers, 8 memory cells, 4 instructions (LOAD, ADD, STORE, HALT).
  * step() advances ONE phase of the fetch -> decode -> execute loop so the UI can show each.
  */
 export type Op = 'LOAD' | 'ADD' | 'STORE' | 'HALT'

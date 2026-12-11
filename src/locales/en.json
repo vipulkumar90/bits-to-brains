@@ -11,7 +11,9 @@
     "reset": "Reset",
     "step": "Step",
     "run": "Run",
-    "levelOf": "Level {{n}} of 10",
+    "levelOf": "Level {{n}} of {{total}}",
+    "levels": "Levels",
+    "zoom": "Zoom",
     "home": "Bits to Brains"
   },
   "home": {
@@ -124,7 +126,7 @@
       "tip": "Flip the eight bits.",
       "value": "Number",
       "char": "As a letter (ASCII)",
-      "volts": "Roughly {{v}} volt on the wire"
+      "volts": "On the wire: about 0 V means 0, about 1 V means 1"
     }
   }
 }
