@@ -285,4 +285,7 @@ svg text {
   }
 }
 
-.mono ol, ol.mono { padding-left: 3ch; }
+.mono ol,
+ol.mono {
+  padding-left: 3ch;
+}
