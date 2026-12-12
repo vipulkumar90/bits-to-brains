@@ -1,16 +1,30 @@
-/* Design tokens. Mood: a bench oscilloscope in a quiet lab. One accent = "signal" green = a bit that is ON (1). */
+/* 8-bit tokens. Mood: a CRT arcade in the dark, a Game Boy screen in the light. One signal colour = a bit that is ON. */
 :root {
-  --font-display: 'Space Grotesk', 'Zen Kaku Gothic New', system-ui, sans-serif;
-  --font-text: 'Inter Tight', 'Zen Kaku Gothic New', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --r: 4px;
-  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --step-3: clamp(2rem, 1.4rem + 3vw, 3.75rem);
-  --step-4: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+  --font-display: 'Press Start 2P', 'DotGothic16', monospace;
+  --font-text: 'Pixelify Sans', 'DotGothic16', system-ui, sans-serif;
+  --font-mono: 'Pixelify Sans', 'DotGothic16', ui-monospace, monospace;
+  --ease-out: steps(4, end); /* stepped easing = frame-by-frame, like old hardware */
+  --r: 0;
+  --step--1: 0.8rem;
+  --step-0: 1.05rem;
+  --step-1: 1.3rem;
+  --step-3: 1.6rem;
+  --step-4: clamp(1.25rem, 0.9rem + 2.4vw, 2.25rem);
+  /* Fixed art colours: the same in both themes so sprites always look like real parts. */
+  --c-k: #14161c;
+  --c-w: #f4f1e6;
+  --c-g: #a9b0ac;
+  --c-d: #4b5550;
+  --c-s: #7c8a96;
+  --c-r: #e0483c;
+  --c-y: #e8b830;
+  --c-o: #e8802c;
+  --c-b: #3c70e0;
+  --c-c: #38c8d8;
+  --c-B: #1f7a4f;
+  --c-v: #155a3a;
+  --c-C: #c8783c;
+  --c-p: #e868a0;
 }
 [data-theme='dark'] {
   --bg: #0b0f0e;
@@ -23,15 +37,15 @@
   color-scheme: dark;
 }
 [data-theme='light'] {
-  --bg: #e4e9e6;
-  --surface: #f1f4f2;
-  --text: #0f1714;
-  --muted: #4f5d56;
-  --accent: #086a40;
-  --on-accent: #f1f4f2;
-  --off: #6f7f77;
+  --bg: #cfd8c0; /* Game Boy paper */
+  --surface: #dde5cf;
+  --text: #1b2418;
+  --muted: #46543f;
+  --accent: #0a6a3e;
+  --on-accent: #eef3e4;
+  --off: #6f7f68;
   color-scheme: light;
 }
 :root {
-  --line: color-mix(in srgb, var(--text) 14%, transparent);
+  --line: color-mix(in srgb, var(--text) 22%, transparent);
 }

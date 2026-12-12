@@ -3,22 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from './i18n'
 import { useTheme } from './theme/useTheme'
 import { LEVELS } from './levels/registry'
-
-/** Home: one big statement and a way in. Signature element is the depth gauge on the left. */
-function Home() {
-  const { t } = useTranslation()
-  return (
-    <>
-      <h1 className="level-title">{t('home.title')}</h1>
-      <p className="idea">{t('home.lead')}</p>
-      <p>
-        <Link className="btn" style={{ display: 'inline-flex', alignItems: 'center' }} to={`/${LEVELS[0].id}`}>
-          {t('home.start')}
-        </Link>
-      </p>
-    </>
-  )
-}
+import { Home } from './levels/board/Home'
 
 /** One level page: idea, widget, analogy, and zoom links to the neighbours. */
 function LevelPage() {
