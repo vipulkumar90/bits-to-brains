@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
 import { useSound, useStars } from '../game/progress'
+import { sfx } from '../game/sfx'
 import { Sprite } from '../pixel/Sprite'
 import { bitsy } from '../pixel/sprites'
 import { LOOKS, PART_IDS, useStore, type PartId } from '../state/store'
@@ -70,7 +71,14 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
         >
           {t('ui.style')}: {t(`ui.look.${look}`)}
         </button>
-        <button className="btn" aria-pressed={sound} onClick={toggleSound}>
+        <button
+          className="btn"
+          aria-pressed={sound}
+          onClick={() => {
+            toggleSound()
+            if (!sound) sfx.chime() // turning sound on plays the power-up chime
+          }}
+        >
           {t('ui.sound')}
         </button>
       </div>
@@ -94,7 +102,7 @@ export function Dock() {
             key={id}
             className="dock-btn"
             aria-current={view === id ? 'page' : undefined}
-            onClick={() => select(id)}
+            onClick={() => (sfx.pop(), select(id))}
             onMouseEnter={() => hover(id)}
             onMouseLeave={() => hover(null)}
           >
@@ -115,7 +123,7 @@ export function Dock() {
 /** Follows the pointer while a part is hovered so you learn its friendly name before clicking. */
 export function HoverTag() {
   const { t } = useTranslation()
-  const hovered = useStore((s) => s.hovered)
+  const hovered = useStore((s) => (s.tour >= 0 ? null : s.hovered))
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const move = (e: PointerEvent) =>

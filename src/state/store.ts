@@ -1,5 +1,6 @@
 /** Single app state. 3D code reads it with useStore.getState() inside useFrame (never React state in the render loop). */
 import { create } from 'zustand'
+import i18n from '../i18n'
 
 export const PART_IDS = ['cpu', 'ram', 'storage', 'gpu', 'power', 'fan', 'network', 'software'] as const
 export type PartId = (typeof PART_IDS)[number]
@@ -48,6 +49,17 @@ interface State {
   /** A game's current main button (hire, pull the plug, more painters), shown in the HUD so it works on phones. */
   action: Action | null
   setAction: (a: Action | null) => void
+  /** A short line from Bitsy on the home screen (an easter egg or a tour caption); null = show the normal hint. */
+  quip: string | null
+  /** Say a translated line; it clears itself after ms (0 = stays until replaced). */
+  say: (key: string, ms?: number) => void
+  /** Data tour: -1 = off, otherwise the index of the current stop. */
+  tour: number
+  tourT0: number
+  startTour: () => void
+  stopTour: () => void
+  /** The part last clicked and when (performance.now()); parts and effects react to it for a moment. */
+  poke: { id: PartId; at: number } | null
   select: (v: View) => void
   bumpAssist: () => void
   restart: () => void
@@ -58,7 +70,25 @@ interface State {
   touch: () => void
 }
 
+let quipTimer: ReturnType<typeof setTimeout> | undefined
 export const useStore = create<State>((set) => ({
+  quip: null,
+  say: (key, ms = 3500) => {
+    clearTimeout(quipTimer)
+    set({ quip: i18n.t(key) })
+    if (ms) quipTimer = setTimeout(() => set({ quip: null }), ms)
+  },
+  tour: -1,
+  tourT0: 0,
+  startTour: () => {
+    clearTimeout(quipTimer)
+    set({ tour: 0, tourT0: performance.now(), quip: null, lastInteract: performance.now() })
+  },
+  stopTour: () => {
+    clearTimeout(quipTimer)
+    set({ tour: -1, quip: null, hovered: null })
+  },
+  poke: null,
   view: 'board',
   phase: 'learn',
   hovered: null,
@@ -78,7 +108,7 @@ export const useStore = create<State>((set) => ({
   status: { text: '', progress: 0 },
   action: null,
   setAction: (action) => set({ action }),
-  select: (view) => set({ view, phase: 'learn', hovered: null, action: null }),
+  select: (view) => set({ view, phase: 'learn', hovered: null, action: null, tour: -1, quip: null }),
   bumpAssist: () => set((s) => ({ assist: s.assist + 1 })),
   restart: () =>
     set((s) => ({ round: s.round + 1, phase: 'play', assist: 0, status: { text: '', progress: 0 }, action: null })),
@@ -105,3 +135,10 @@ export function syncHash() {
     }
   })
 }
+
+/** Seconds since the page loaded: drives the power-up sequence. */
+const BOOT_T0 = performance.now()
+export const bootTime = () => (performance.now() - BOOT_T0) / 1000
+/** Ramps 0 -> 1 between `delay` and `delay + dur` seconds after load (1 straight away under reduced motion). */
+export const bootLevel = (delay: number, dur: number, still = false) =>
+  still ? 1 : Math.min(1, Math.max(0, (bootTime() - delay) / dur))

@@ -1,7 +1,9 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Color, Object3D, type Group, type InstancedMesh } from 'three'
-import { useStore } from '../state/store'
+import { Color, Object3D, type Group, type InstancedMesh, type Mesh } from 'three'
+import { bootLevel, useStore } from '../state/store'
+import { fanHum, sfx } from '../game/sfx'
+import { STOPS, TOTAL_S, packetWorld, tourAt } from './tour'
 import { S } from './Part'
 
 /**
@@ -113,6 +115,16 @@ const TAIL = [0, -1.1, -2.2] // pulse head + two fading trail cubes (voxels behi
 const TAIL_SCALE = [1, 0.7, 0.45]
 const TAIL_GLOW = [3, 1.8, 0.9]
 
+const LED_COLORS = ['#5df2a6', '#ffd84a', '#ff5a4a', '#60f0ff', '#ff7ac8', '#ffffff']
+/** Small things on the board you can click for a Bitsy one-liner (board voxels: centre x, y, z and size). */
+const POKES: { key: string; c: [number, number, number]; size: [number, number, number] }[] = [
+  { key: 'battery', c: [7, 4.5, 33.5], size: [7, 3, 7] },
+  { key: 'audio', c: [32, 4.5, 1.5], size: [11, 3, 3] },
+  { key: 'usb', c: [10, 5, 2], size: [12, 4, 4] },
+  { key: 'net', c: [21, 5.5, 2], size: [8, 5, 4] },
+  { key: 'chipset', c: [15, 4.5, 23.5], size: [8, 3, 7] },
+  { key: 'bios', c: [6.5, 4, 27.5], size: [7, 2, 5] },
+]
 const dummy = new Object3D()
 const tint = new Color()
 
@@ -136,6 +148,12 @@ export function Alive({ still }: { still: boolean }) {
   const bars = useRef<InstancedMesh>(null)
   const leds = useRef<InstancedMesh>(null)
   const fade = useRef(0)
+  const packet = useRef<Mesh>(null)
+  const trail = useRef<InstancedMesh>(null)
+  const ledCol = useRef([0, 1, 2, 0, 1, 2])
+  const lastStep = useRef(-1)
+  const hinted = useRef(false)
+  const dinged = useRef(false)
 
   // Precompute route lengths and which pulses ride where (deterministic).
   const plan = useMemo(() => {
@@ -159,22 +177,38 @@ export function Alive({ still }: { still: boolean }) {
     if (m?.instanceColor) m.instanceColor.needsUpdate = true
     const l = leds.current
     if (l) {
-      ;['#5df2a6', '#ffd84a', '#ff5a4a', '#5df2a6', '#ffd84a', '#ff5a4a'].forEach((c, i) =>
-        l.setColorAt(i, tint.set(c).multiplyScalar(2.5)),
-      )
+      ledCol.current.forEach((c, i) => l.setColorAt(i, tint.set(LED_COLORS[c]).multiplyScalar(2.5)))
       if (l.instanceColor) l.instanceColor.needsUpdate = true
+    }
+    const tr = trail.current
+    if (tr) {
+      for (let i = 0; i < 10; i++) tr.setColorAt(i, tint.set('#ffe9a0').multiplyScalar(4 - i * 0.3))
+      if (tr.instanceColor) tr.instanceColor.needsUpdate = true
     }
   }, [plan])
 
   useFrame(({ clock }, dt) => {
     const g = root.current
     if (!g) return
-    const home = useStore.getState().view === 'board'
+    const st = useStore.getState()
+    const home = st.view === 'board'
+    const t = clock.elapsedTime
+    // Poke / boot state shared by the effects below.
+    const pk = st.poke
+    const age = pk ? (performance.now() - pk.at) / 1000 : 9
+    const spinK = bootLevel(0.5, 2.4, still) ** 2 * (1 + (age < 4 && !still ? 5 * Math.exp(-age * 1.4) : 0))
+    fanHum(home && !still ? Math.min(1, spinK * 0.45) : 0) // fan hum follows the spin (silent unless Sound is on)
+    if (home && !hinted.current && !still && t > 9 && st.tour < 0 && performance.now() - st.lastInteract > 6000) {
+      hinted.current = true
+      st.say('ui.hint2', 6000)
+    }
     fade.current += ((home ? 1 : 0) - fade.current) * (1 - Math.exp(-6 * dt))
     const f = fade.current
     g.visible = f > 0.02
     if (!g.visible) return
-    const t = clock.elapsedTime
+    const bootP = bootLevel(1.0, 1.4, still) // light pulses start flowing
+    const bootC = bootLevel(0.6, 1.0, still) // the CPU wakes
+    const bootG = bootLevel(1.3, 1.0, still) // the GPU wakes
 
     // 1. light pulses along the traces
     const m = pulses.current
@@ -185,7 +219,7 @@ export function Alive({ still }: { still: boolean }) {
         TAIL.forEach((back, k) => {
           const [x, z] = along(p.r.pts, p.seg, p.total, d + back)
           dummy.position.set(wx(x), 3.9 * S, wz(z))
-          dummy.scale.setScalar(p.r.size * TAIL_SCALE[k] * 1.25 * S * f * edge)
+          dummy.scale.setScalar(p.r.size * TAIL_SCALE[k] * 1.25 * S * f * edge * bootP)
           dummy.updateMatrix()
           m.setMatrixAt(i * 3 + k, dummy.matrix)
         })
@@ -201,10 +235,11 @@ export function Alive({ still }: { still: boolean }) {
         const cz = i >> 2
         const busy = Math.max(0, Math.sin(t * (2.2 + (i % 5) * 0.7) + i * 1.9)) ** 3
         const scan = Math.max(0, 1 - Math.abs(((t * 0.9) % 5) - 0.5 - cx - cz * 0.4) * 1.3)
-        const v = 0.12 + busy * 1.6 + scan * 1.2
+        const flare = pk?.id === 'cpu' ? 2.5 * Math.exp(-age * 2.5) : 0 // poke: every core lights up
+        const v = (0.12 + busy * 1.6 + scan * 1.2 + flare) * bootC
         c.setColorAt(i, tint.set(i % 3 ? '#5df2a6' : '#60f0ff').multiplyScalar(v * f))
         dummy.position.set((-4 + cx * 2 + 1) * S, 7.12 * S, (-6 + cz * 2 + 1) * S) // lid top, world voxels
-        dummy.scale.set(1.5 * S, 0.3 * S * f, 1.5 * S)
+        dummy.scale.set(1.5 * S, 0.3 * S * f * (0.3 + 0.7 * bootC), 1.5 * S)
         dummy.updateMatrix()
         c.setMatrixAt(i, dummy.matrix)
       }
@@ -218,7 +253,8 @@ export function Alive({ still }: { still: boolean }) {
       for (let i = 0; i < 12; i++) {
         const bx = i % 3
         const bz = i >> 2
-        const h = 0.4 + (0.5 + 0.5 * Math.sin(t * 5 - bz * 1.4 - bx * 0.9)) * 2.4
+        const spike = pk?.id === 'gpu' ? 1 + 1.2 * Math.exp(-age * 2.5) : 1
+        const h = (0.4 + (0.5 + 0.5 * Math.sin(t * 5 - bz * 1.4 - bx * 0.9)) * 2.4) * spike * (0.2 + 0.8 * bootG)
         dummy.position.set((-3 + bx) * S + S / 2, (11 + h / 2) * S, (10 + bz * 2) * S + S / 2)
         dummy.scale.set(0.8 * S, h * S * f, 0.8 * S)
         dummy.updateMatrix()
@@ -234,12 +270,58 @@ export function Alive({ still }: { still: boolean }) {
     if (l) {
       for (let i = 0; i < 6; i++) {
         const on = 0.35 + 0.65 * Math.max(0, Math.sin(t * 3 - i * 0.9)) ** 2
+        const lit = bootLevel(0.3 + i * 0.22, 0.15, still) // power-up: they switch on one after another
         dummy.position.set(wx(30 + i * 3 + 0.5), 3.5 * S, wz(38.5))
-        dummy.scale.setScalar(1.05 * S * (0.6 + 0.4 * on) * f)
+        dummy.scale.setScalar(1.05 * S * (0.6 + 0.4 * on) * f * lit)
         dummy.updateMatrix()
         l.setMatrixAt(i, dummy.matrix)
       }
       l.instanceMatrix.needsUpdate = true
+    }
+
+    // 5. "Follow the data": a glowing packet with a comet tail; each stop outlines its part and shows a caption.
+    const pk2 = packet.current
+    const tr = trail.current
+    if (pk2 && tr) {
+      const touring = st.tour >= 0
+      pk2.visible = touring
+      tr.visible = touring
+      if (touring) {
+        hinted.current = true // no "psst" hint during or right after a tour
+        const el = (performance.now() - st.tourT0) / 1000
+        const cur = tourAt(el)
+        if (el >= TOTAL_S) {
+          st.stopTour()
+          st.say('tour.done', 7000)
+          sfx.tada()
+          lastStep.current = -1
+        } else {
+          if (cur.step !== lastStep.current) {
+            lastStep.current = cur.step
+            dinged.current = false
+            useStore.setState({ tour: cur.step, hovered: STOPS[cur.step].id })
+            st.say(`tour.s${cur.step}`, 0)
+            if (cur.step > 0) sfx.whoosh()
+          }
+          if (!cur.moving && !dinged.current) {
+            dinged.current = true // arrived: ring the bell once
+            sfx.ding()
+          }
+          const hold = cur.moving ? 1 : 1 + 0.18 * Math.sin(t * 9) // the packet throbs while it waits at a stop
+          const [px, py, pz] = cur.p
+          pk2.position.set(wx(px), py * S, wz(pz))
+          pk2.scale.setScalar(1.9 * S * hold)
+          pk2.getWorldPosition(packetWorld)
+          for (let i = 0; i < 10; i++) {
+            const q = tourAt(Math.max(0, el - i * 0.05)).p
+            dummy.position.set(wx(q[0]), q[1] * S, wz(q[2]))
+            dummy.scale.setScalar(S * Math.max(0.25, 1.4 - i * 0.12) * (cur.moving ? 1 : 0.4))
+            dummy.updateMatrix()
+            tr.setMatrixAt(i, dummy.matrix)
+          }
+          tr.instanceMatrix.needsUpdate = true
+        }
+      } else lastStep.current = -1
     }
   })
 
@@ -262,6 +344,73 @@ export function Alive({ still }: { still: boolean }) {
         <boxGeometry />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
+      <mesh ref={packet} visible={false}>
+        <boxGeometry />
+        <meshBasicMaterial color={[5, 4.2, 2]} toneMapped={false} />
+      </mesh>
+      <instancedMesh ref={trail} args={[undefined, undefined, 10]} frustumCulled={false} visible={false}>
+        <boxGeometry />
+        <meshBasicMaterial toneMapped={false} />
+      </instancedMesh>
+      {/* Invisible click targets: the six LEDs and a few small parts that answer with a Bitsy line. */}
+      {Array.from({ length: 6 }, (_, i) => (
+        <Poke
+          key={`led${i}`}
+          c={[30 + i * 3 + 0.5, 3.5, 38.5]}
+          size={[2.6, 2.6, 2.6]}
+          onPoke={() => {
+            ledCol.current[i] = (ledCol.current[i] + 1) % LED_COLORS.length
+            const l = leds.current
+            if (l) {
+              l.setColorAt(i, tint.set(LED_COLORS[ledCol.current[i]]).multiplyScalar(2.5))
+              if (l.instanceColor) l.instanceColor.needsUpdate = true
+            }
+            sfx.tick()
+            useStore.getState().say('pokes.led', 2500)
+          }}
+        />
+      ))}
+      {POKES.map((p) => (
+        <Poke
+          key={p.key}
+          c={p.c}
+          size={p.size}
+          onPoke={() => {
+            sfx.pop()
+            useStore.getState().say(`pokes.${p.key}`, 4500)
+          }}
+        />
+      ))}
     </group>
+  )
+}
+
+/** An invisible box that reacts to clicks (and shows a pointer cursor) without opening a part. Board voxel units. */
+function Poke({
+  c,
+  size,
+  onPoke,
+}: {
+  c: [number, number, number]
+  size: [number, number, number]
+  onPoke: () => void
+}) {
+  return (
+    <mesh
+      position={[wx(c[0]), c[1] * S, wz(c[2])]}
+      scale={[size[0] * S, size[1] * S, size[2] * S]}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => (document.body.style.cursor = '')}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (useStore.getState().view === 'board') onPoke()
+      }}
+    >
+      <boxGeometry />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
   )
 }

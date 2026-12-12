@@ -48,6 +48,7 @@ export function awardStar(id: string) {
 }
 
 const sound = makeStore<boolean>(SOUND_KEY, false, (v) => typeof v === 'boolean') // off by default
+export const soundOn = () => sound.get()
 export const useSound = () => [sound.use(), () => sound.set(!sound.get())] as const
 
 /** True when the OS asks for less motion: animated timers should jump to their end state instead. */

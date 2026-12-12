@@ -32,7 +32,11 @@
       "pixel": "8-bit",
       "real": "Real",
       "anime": "Anime"
-    }
+    },
+    "boot": "Powering up...",
+    "follow": "Follow the data",
+    "stop": "Stop tour",
+    "hint2": "Psst! The little LEDs, the battery and the ports are clickable too."
   },
   "parts": {
     "cpu": {
@@ -243,5 +247,22 @@
     "fan": {
       "status": "Cool for {{p}} / {{goal}} seconds · chip heat {{h}}%"
     }
+  },
+  "tour": {
+    "s0": "You open a photo from the internet. It arrives in tiny parcels at the Wi-Fi card.",
+    "s1": "The parcels are put back together and saved in the filing cabinet (the SSD).",
+    "s2": "Opening it copies the photo onto the desk, the RAM, so it is quick to reach.",
+    "s3": "The brain (CPU) works out what the photo looks like.",
+    "s4": "The painter (GPU) paints every tiny dot onto your screen.",
+    "done": "Ta-da! That is how a photo travels from the internet to your screen."
+  },
+  "pokes": {
+    "led": "Blink blink! Those lights show the computer is awake.",
+    "battery": "A tiny battery! It keeps the clock running even when the computer is off.",
+    "audio": "Sound sockets: plug in headphones or speakers here.",
+    "usb": "USB ports: plug in a mouse, a keyboard or a drive.",
+    "net": "The network socket: a cable from here goes to the internet.",
+    "chipset": "The chipset is a traffic officer between the parts.",
+    "bios": "The BIOS chip holds the first instructions the computer reads when it wakes up."
   }
 }

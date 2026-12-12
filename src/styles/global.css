@@ -150,6 +150,9 @@ html[data-hidden] .world {
   max-width: min(520px, 92vw);
   margin-bottom: 4px;
 }
+.tourbtn {
+  margin: 10px 0 0 60px;
+}
 .bitsy {
   display: flex;
   gap: 12px;

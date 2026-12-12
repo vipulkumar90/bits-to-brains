@@ -7,6 +7,9 @@ A 3D, 8-bit voxel motherboard you can spin and poke. Click a part to open it up,
 
 **Live:** https://vipulkumar90.github.io/bits-to-brains/
 
+## Little surprises
+The board powers up on load, the LEDs, battery and ports answer when you poke them, and **Follow the data** sends a glowing packet from the Wi-Fi card through the SSD, RAM and CPU to the GPU. Sound effects are synthesised with ZzFX (no audio files) and stay off until you press Sound.
+
 ## Three art styles
 The **Style** button in the top bar cycles the same models through the 8-bit pixel look, a sharp realistic look (PBR metal/plastic, ambient occlusion, soft shadows, anti-aliasing) and a just-for-fun anime look (pastel cel shading, ink edges, dreamy sky and sparkles).
 

@@ -21,8 +21,9 @@ export function Board({ still }: { still: boolean }) {
     if (!g) return
     const st = useStore.getState()
     const idle = performance.now() - st.lastInteract > 4000
-    if (st.view === 'board' && !still && idle) g.rotation.y += dt * 0.18
-    else if (st.view !== 'board') {
+    const touring = st.tour >= 0
+    if (st.view === 'board' && !touring && !still && idle) g.rotation.y += dt * 0.18
+    else if (st.view !== 'board' || touring) {
       // Ease back to the front so the camera presets always see the part from the same side (shortest way round).
       const diff = ((((0 - g.rotation.y) % TAU) + TAU * 1.5) % TAU) - Math.PI
       g.rotation.y += diff * (1 - Math.exp(-4 * dt))

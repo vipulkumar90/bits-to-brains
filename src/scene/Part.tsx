@@ -4,7 +4,8 @@ import { Select } from '@react-three/postprocessing'
 import type { Group } from 'three'
 import { VoxelMesh } from '../voxel/Voxels'
 import type { PartModel } from '../voxel/models/types'
-import { useStore } from '../state/store'
+import { bootLevel, useStore } from '../state/store'
+import { sfx } from '../game/sfx'
 
 export const S = 0.1 // world units per voxel
 
@@ -38,6 +39,11 @@ export function Part({ model, still }: { model: PartModel; still: boolean }) {
     ease.current.open += (open - ease.current.open) * k
     ease.current.sink += (sink - ease.current.sink) * k
     const t = clock.elapsedTime
+    // A click makes the part boing (a damped squash) and any fans on it spin up for a moment.
+    const pk = st.poke?.id === model.id ? st.poke : null
+    const age = pk ? (performance.now() - pk.at) / 1000 : 9
+    const boing = age < 0.7 && !still ? Math.sin(age * Math.PI * 5) * Math.exp(-age * 5) * 0.12 : 0
+    const spinK = bootLevel(0.5, 2.4, still) ** 2 * (1 + (age < 4 && !still ? 5 * Math.exp(-age * 1.4) : 0))
     model.subs.forEach((s, i) => {
       const g = chunks.current[i]
       if (!g) return
@@ -49,8 +55,9 @@ export function Part({ model, still }: { model: PartModel; still: boolean }) {
         (b.cy + s.explode[1] * e + bob - ease.current.sink * 1.5) * S,
         (b.cz + s.explode[2] * e) * S,
       )
+      g.scale.setScalar(1 + boing)
       const sp = spinners.current[i]
-      if (sp && s.spin && !still) sp.rotation[s.spin.axis] += dt * s.spin.speed * (0.4 + 0.6 * (1 - e * 0.3))
+      if (sp && s.spin && !still) sp.rotation[s.spin.axis] += dt * s.spin.speed * (0.4 + 0.6 * (1 - e * 0.3)) * spinK
     })
   })
 
@@ -71,7 +78,13 @@ export function Part({ model, still }: { model: PartModel; still: boolean }) {
         onClick={(e) => {
           if (useStore.getState().phase === 'play') return
           e.stopPropagation()
-          useStore.getState().select(model.id)
+          const st = useStore.getState()
+          if (st.poke && performance.now() - st.poke.at < 400) return // ignore a double click
+          useStore.setState({ poke: { id: model.id, at: performance.now() } })
+          sfx.boing()
+          // Let the part boing for a beat, then open it.
+          if (still) st.select(model.id)
+          else setTimeout(() => useStore.getState().select(model.id), 300)
         }}
       >
         {model.subs.map((s, i) => (

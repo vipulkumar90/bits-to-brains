@@ -7,6 +7,7 @@ import { GameHud } from './ui/GameHud'
 import { reducedMotion } from './game/progress'
 import { useTheme } from './theme/useTheme'
 import { PART_IDS, syncHash, useStore } from './state/store'
+import { sfx } from './game/sfx'
 
 /** Cheap check: can this browser make a WebGL2 context at all? */
 const hasWebGL = () => {
@@ -23,6 +24,8 @@ export default function App() {
   const still = useMemo(() => reducedMotion(), [])
   const gl = useMemo(() => hasWebGL(), [])
   const view = useStore((s) => s.view)
+  const quip = useStore((s) => s.quip)
+  const touring = useStore((s) => s.tour >= 0)
   useEffect(() => syncHash(), [])
   // Brief "develop" flash on the canvas when the art style changes, so the swap does not feel like a glitch.
   const look = useStore((s) => s.look)
@@ -59,7 +62,17 @@ export default function App() {
         <TopBar dark={theme === 'dark'} toggleTheme={toggle} />
         {view === 'board' && (
           <div className="hintcard">
-            <Bitsy text={t('ui.hint')} still={still} />
+            <Bitsy text={quip ?? t('ui.hint')} still={still} />
+            {!still && (
+              <button
+                className={touring ? 'btn tourbtn' : 'btn primary tourbtn'}
+                onClick={() =>
+                  touring ? useStore.getState().stopTour() : (sfx.pop(), useStore.getState().startTour())
+                }
+              >
+                {touring ? t('ui.stop') : `▶ ${t('ui.follow')}`}
+              </button>
+            )}
           </div>
         )}
         <PartPanel still={still} />

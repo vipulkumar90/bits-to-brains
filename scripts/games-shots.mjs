@@ -2,7 +2,9 @@
 import { chromium } from 'playwright'
 const out = process.argv[2]
 const [w, h] = [Number(process.argv[3] ?? 1280), Number(process.argv[4] ?? 800)]
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await chromium.launch({
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+})
 const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })).newPage()
 for (const id of ['cpu', 'ram', 'storage', 'gpu', 'power', 'fan', 'network', 'software']) {
   await p.goto(`http://localhost:4173/bits-to-brains/#${id}`)
