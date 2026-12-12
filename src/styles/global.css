@@ -60,6 +60,14 @@ button {
   inset: 0;
   touch-action: none;
 }
+@keyframes swap {
+  from {
+    filter: brightness(1.8) blur(5px) saturate(0.4);
+  }
+}
+.world.swap {
+  animation: swap 0.5s ease-out;
+}
 html[data-hidden] .world {
   visibility: hidden;
 }

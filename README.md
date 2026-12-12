@@ -7,6 +7,11 @@ A 3D, 8-bit voxel motherboard you can spin and poke. Click a part to open it up,
 
 **Live:** https://vipulkumar90.github.io/bits-to-brains/
 
+## Two art styles
+The **Style** button in the top bar swaps the same models between the 8-bit pixel look and a sharp, realistic look (PBR metal/plastic, ambient occlusion, soft shadows, anti-aliasing).
+
+![Real style](docs/real.png)
+
 ## What you can do
 Drag to rotate the board, scroll or pinch to zoom, click any part (or use the bar at the bottom) to fly in. Each of the 8 parts has a short explanation, three "did you know" facts and one game:
 

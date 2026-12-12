@@ -12,6 +12,18 @@ export interface Action {
   run: () => void
 }
 export type Quality = 'high' | 'med' | 'low'
+/** pixel = 8-bit toon voxels; real = the same models as polished PBR hardware. */
+export type Look = 'pixel' | 'real'
+export const LOOK_KEY = 'b2b-look'
+
+const savedLook = (): Look => {
+  try {
+    const q = new URLSearchParams(location.search).get('look') ?? localStorage.getItem(LOOK_KEY)
+    return q === 'real' ? 'real' : 'pixel'
+  } catch {
+    return 'pixel'
+  }
+}
 
 export const isPartId = (s: string): s is PartId => (PART_IDS as readonly string[]).includes(s)
 
@@ -21,6 +33,9 @@ interface State {
   hovered: PartId | null
   /** Quality tier chosen by the PerformanceMonitor (drives pixelation, bloom, physics caps). */
   quality: Quality
+  /** Art style of the 3D parts (saved in localStorage). */
+  look: Look
+  setLook: (l: Look) => void
   /** performance.now() of the last drag/zoom, so the turntable can wait before spinning again. */
   lastInteract: number
   /** Bumped by the "I'm stuck" button; each game reacts by helping (or solving a step). */
@@ -47,6 +62,15 @@ export const useStore = create<State>((set) => ({
   phase: 'learn',
   hovered: null,
   quality: 'high',
+  look: savedLook(),
+  setLook: (look) => {
+    try {
+      localStorage.setItem(LOOK_KEY, look)
+    } catch {
+      /* private mode: applies for this visit only */
+    }
+    set({ look })
+  },
   lastInteract: 0,
   assist: 0,
   round: 0,

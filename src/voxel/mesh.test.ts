@@ -17,4 +17,11 @@ describe('meshVoxels', () => {
     const m = meshVoxels(new VoxelGrid().box(0, 0, 0, 3, 3, 3, 'B')).solid
     expect(m.positions.length / 3).toBe((m.indices.length / 6) * 4)
   })
+  it('real look darkens creases (AO) and gives every vertex a metal/rough pair', () => {
+    const g = new VoxelGrid().box(0, 0, 0, 2, 1, 1, 'B').set(1, 1, 0, 'B') // a step: the inner corner is occluded
+    const m = meshVoxels(g, 'real').solid
+    const reds = m.colors.filter((_, i) => i % 3 === 0)
+    expect(Math.min(...reds)).toBeLessThan(Math.max(...reds))
+    expect(m.surf.length / 2).toBe(m.positions.length / 3)
+  })
 })

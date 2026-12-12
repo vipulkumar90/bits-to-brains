@@ -1,4 +1,5 @@
-import { Bloom, EffectComposer, Outline, Pixelation, Vignette } from '@react-three/postprocessing'
+import { Bloom, EffectComposer, Outline, Pixelation, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { useThree } from '@react-three/fiber'
 import { useStore } from '../state/store'
 
@@ -8,12 +9,35 @@ import { useStore } from '../state/store'
  */
 export function Post({ dark }: { dark: boolean }) {
   const quality = useStore((s) => s.quality)
+  const look = useStore((s) => s.look)
   const width = useThree((s) => s.size.width)
   const dpr = useThree((s) => s.viewport.dpr)
   // About 4 CSS px per "big pixel" (3 on phones) whatever the device pixel ratio.
   const granularity = Math.max(2, Math.round((width < 520 ? 3 : 4) * dpr))
+  if (look === 'real') {
+    // Sharp, modern look: real MSAA, filmic tone mapping, a gentle bloom on the LEDs, no pixelation.
+    return (
+      <EffectComposer key="real" multisampling={quality === 'low' ? 0 : 4} enableNormalPass={false}>
+        <Outline
+          blur
+          edgeStrength={quality === 'low' ? 0 : 3.5}
+          visibleEdgeColor={0x5df2a6}
+          hiddenEdgeColor={0x5df2a6}
+        />
+        <Bloom
+          mipmapBlur
+          intensity={quality === 'low' ? 0 : dark ? 0.7 : 0.35}
+          luminanceThreshold={1}
+          luminanceSmoothing={0.15}
+          radius={0.7}
+        />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.3} darkness={dark ? 0.55 : 0.2} />
+      </EffectComposer>
+    )
+  }
   return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
+    <EffectComposer key="pixel" multisampling={0} enableNormalPass={false}>
       <Outline
         blur={false}
         edgeStrength={quality === 'low' ? 0 : 6}

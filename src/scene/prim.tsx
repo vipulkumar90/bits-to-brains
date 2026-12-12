@@ -1,5 +1,6 @@
 import type { ThreeElements } from '@react-three/fiber'
 import { VOXEL_COLORS } from '../voxel/colors'
+import { PropMat } from './PropMat'
 
 type Key = keyof typeof VOXEL_COLORS
 
@@ -12,7 +13,7 @@ export function Block({
   return (
     <mesh castShadow receiveShadow {...rest}>
       <boxGeometry args={size} />
-      <meshToonMaterial color={VOXEL_COLORS[c]} />
+      <PropMat color={VOXEL_COLORS[c]} />
     </mesh>
   )
 }

@@ -24,6 +24,15 @@ export default function App() {
   const gl = useMemo(() => hasWebGL(), [])
   const view = useStore((s) => s.view)
   useEffect(() => syncHash(), [])
+  // Brief "develop" flash on the canvas when the art style changes, so the swap does not feel like a glitch.
+  const look = useStore((s) => s.look)
+  useEffect(() => {
+    if (still) return
+    const el = document.querySelector('.world')
+    el?.classList.remove('swap')
+    void (el as HTMLElement | null)?.offsetWidth
+    el?.classList.add('swap')
+  }, [look, still])
 
   if (!gl) {
     // No WebGL: show every part as plain text so the lessons are still readable.

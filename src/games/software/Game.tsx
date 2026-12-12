@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { Group, MeshToonMaterial } from 'three'
+import type { Group } from 'three'
 import { useTranslation } from 'react-i18next'
 import { blip } from '../../game/progress'
 import { Block } from '../../scene/prim'
 import { useStore } from '../../state/store'
 import { finish } from '../shell'
 import { GOAL, MAX_WAIT, RES, safeApp, send, start, step, won, type Cop } from './logic'
+import { PropMat, type PropMaterial } from '../../scene/PropMat'
 
 const COL = ['#6ea8ff', '#f2e27a', '#c77dff'] // screen, speaker, disk
 const RES_Z = (r: number) => -1.7 + r * 1.7
@@ -17,8 +18,8 @@ export default function Game() {
   const { t } = useTranslation()
   const c = useRef<Cop>(start())
   const slots = useRef<(Group | null)[]>([])
-  const slotMats = useRef<(MeshToonMaterial | null)[]>([])
-  const resMats = useRef<(MeshToonMaterial | null)[]>([])
+  const slotMats = useRef<(PropMaterial | null)[]>([])
+  const resMats = useRef<(PropMaterial | null)[]>([])
   const shown = useRef('')
   const done = useRef(false)
 
@@ -81,7 +82,7 @@ export default function Game() {
             castShadow
           >
             <boxGeometry args={[1, 1, 1]} />
-            <meshToonMaterial ref={(m) => void (slotMats.current[i] = m)} />
+            <PropMat ref={(m) => void (slotMats.current[i] = m)} />
           </mesh>
         </group>
       ))}
@@ -90,7 +91,7 @@ export default function Game() {
         <group key={r} position={[3.1, 0.5, RES_Z(r)]}>
           <mesh castShadow>
             <boxGeometry args={[1.8, 1, 1.2]} />
-            <meshToonMaterial ref={(m) => void (resMats.current[r] = m)} color={COL[r]} />
+            <PropMat ref={(m) => void (resMats.current[r] = m)} color={COL[r]} />
           </mesh>
           <Block
             c="k"

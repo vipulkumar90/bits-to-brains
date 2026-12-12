@@ -8,6 +8,8 @@ export interface MeshData {
   normals: number[]
   colors: number[]
   indices: number[]
+  /** [metalness, roughness] per vertex (used by the realistic material only). */
+  surf: number[]
 }
 export interface Meshed {
   solid: MeshData
@@ -78,27 +80,71 @@ const FACES: { n: [number, number, number]; v: number[][]; shade: number }[] = [
     shade: 0.7,
   },
 ]
-const empty = (): MeshData => ({ positions: [], normals: [], colors: [], indices: [] })
+const empty = (): MeshData => ({ positions: [], normals: [], colors: [], indices: [], surf: [] })
 const colour = new Color() // reused: no allocation per voxel
 
-export function meshVoxels(grid: VoxelGrid): Meshed {
+/** [metalness, roughness] per palette letter for the realistic look; anything else is glossy plastic. */
+const SURF: Record<string, [number, number]> = {
+  g: [0.85, 0.32], // brushed aluminium lids and heatsinks
+  s: [0.9, 0.28], // steel
+  y: [1, 0.22], // gold contacts
+  C: [0.9, 0.3], // copper
+  d: [0.55, 0.45],
+  k: [0.1, 0.35], // black plastic
+  B: [0, 0.42], // circuit-board solder mask
+  v: [0, 0.42],
+  w: [0, 0.55],
+}
+const PLASTIC: [number, number] = [0.05, 0.5]
+const AO_MIN = 0.3 // darkest corner in the realistic look
+
+/** Classic voxel ambient occlusion for one face corner: 0 (tight crease) .. 3 (open). */
+function cornerAo(grid: VoxelGrid, p: number[], n: number[], v: number[]) {
+  const [u, w] = [0, 1, 2].filter((a) => n[a] === 0)
+  const su = v[u] ? 1 : -1
+  const sw = v[w] ? 1 : -1
+  const at = (du: number, dw: number) => {
+    const q = [p[0] + n[0], p[1] + n[1], p[2] + n[2]]
+    q[u] += du
+    q[w] += dw
+    return grid.get(q[0], q[1], q[2]) ? 1 : 0
+  }
+  const a = at(su, 0)
+  const b = at(0, sw)
+  return a && b ? 0 : 3 - (a + b + at(su, sw))
+}
+
+/**
+ * look 'pixel': flat baked shade per face (the toon material does the rest).
+ * look 'real': neutral colours + per-corner ambient occlusion + a metal/rough pair per vertex for PBR.
+ */
+export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' = 'pixel'): Meshed {
   const solid = empty()
   const glow = empty()
   let faces = 0
+  const real = look === 'real'
   for (const [key, c] of grid.cells) {
     const [x, y, z] = key.split(',').map(Number)
-    const out = GLOW.has(c) ? glow : solid
+    const isGlow = GLOW.has(c)
+    const out = isGlow ? glow : solid
     colour.set(VOXEL_COLORS[c] ?? '#ff00ff') // magenta = unknown letter, easy to spot
+    const [metal, rough] = SURF[c] ?? PLASTIC
     for (const f of FACES) {
       if (grid.get(x + f.n[0], y + f.n[1], z + f.n[2])) continue
       const base = out.positions.length / 3
+      const ao: number[] = []
       for (const v of f.v) {
         out.positions.push(x + v[0], y + v[1], z + v[2])
         out.normals.push(...f.n)
-        const s = GLOW.has(c) ? 1 : f.shade
+        const a = real && !isGlow ? cornerAo(grid, [x, y, z], f.n, v) : 3
+        ao.push(a)
+        const s = isGlow ? 1 : real ? AO_MIN + (1 - AO_MIN) * (a / 3) : f.shade
         out.colors.push(colour.r * s, colour.g * s, colour.b * s)
+        out.surf.push(metal, rough)
       }
-      out.indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
+      // Split the quad along the lighter diagonal so AO gradients do not show a seam.
+      if (ao[0] + ao[2] < ao[1] + ao[3]) out.indices.push(base + 1, base + 2, base + 3, base + 1, base + 3, base)
+      else out.indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
       faces++
     }
   }

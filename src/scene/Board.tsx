@@ -12,6 +12,7 @@ const TAU = Math.PI * 2
 export function Board({ still }: { still: boolean }) {
   const turn = useRef<Group>(null)
   const subs = useMemo(() => boardSubs(), [])
+  const real = useStore((s) => s.look === 'real')
   useFrame((_, dt) => {
     const g = turn.current
     if (!g) return
@@ -26,9 +27,24 @@ export function Board({ still }: { still: boolean }) {
   })
   return (
     <group ref={turn}>
-      {subs.map((s) => (
-        <VoxelMesh key={s.id} grid={s.grid} scale={S} position={[s.pos[0] * S, s.pos[1] * S, s.pos[2] * S]} />
-      ))}
+      {real && (
+        // Real look: the turntable is a smooth machined disc instead of stair-stepped voxels.
+        <group position={[0, -0.3, 0]}>
+          <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
+            <cylinderGeometry args={[4.65, 4.65, 0.3, 96]} />
+            <meshStandardMaterial color="#252c29" metalness={0.9} roughness={0.32} />
+          </mesh>
+          <mesh position={[0, 0.305, 0]} rotation-x={-Math.PI / 2}>
+            <ringGeometry args={[4.0, 4.04, 128]} />
+            <meshBasicMaterial color="#5df2a6" toneMapped={false} />
+          </mesh>
+        </group>
+      )}
+      {subs.map((s) =>
+        real && s.id === 'disc' ? null : (
+          <VoxelMesh key={s.id} grid={s.grid} scale={S} position={[s.pos[0] * S, s.pos[1] * S, s.pos[2] * S]} />
+        ),
+      )}
       {Object.values(PARTS).map((m) => (
         <Part key={m.id} model={m} still={still} />
       ))}

@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Physics, RigidBody, CuboidCollider, type RapierRigidBody } from '@react-three/rapier'
-import type { Group, MeshToonMaterial } from 'three'
+import type { Group } from 'three'
 import { useTranslation } from 'react-i18next'
 import { blip } from '../../game/progress'
 import { Block } from '../../scene/prim'
 import { useStore } from '../../state/store'
 import { finish } from '../shell'
 import { GOAL, heat, nearChip, stepCool } from './logic'
+import { PropMat, type PropMaterial } from '../../scene/PropMat'
 
 const POOL = 22
 const ZERO = { x: 0, y: 0, z: 0 }
@@ -25,7 +26,7 @@ export default function Game() {
   const assistUntil = useRef(0)
   const progress = useRef(0)
   const blades = useRef<Group>(null)
-  const chipMat = useRef<MeshToonMaterial>(null)
+  const chipMat = useRef<PropMaterial>(null)
   const shown = useRef('')
   const done = useRef(false)
   const spin = useRef(0)
@@ -133,7 +134,7 @@ export default function Game() {
       <Block c="k" size={[1.6, 0.25, 1.6]} position={[0, 0.12, 0]} />
       <mesh position={[0, 0.4, 0]} castShadow>
         <boxGeometry args={[1.2, 0.35, 1.2]} />
-        <meshToonMaterial ref={chipMat} color="#ff8a5a" />
+        <PropMat ref={chipMat} color="#ff8a5a" />
       </mesh>
       {/* the fan, facing the chip; blades spin about the x axis */}
       <Block c="s" size={[0.3, 2.2, 0.3]} position={[FAN_X + 0.4, 1.1, 0]} />

@@ -7,6 +7,7 @@ import { Block } from '../../scene/prim'
 import { useStore } from '../../state/store'
 import { finish } from '../shell'
 import { GOAL, MAX_CHEFS, MAX_QUEUE, canHire, hire, start, step, tap, won, type Chef } from './logic'
+import { PropMat } from '../../scene/PropMat'
 
 const TICKET_X = (i: number) => -3.3 + i * 0.85
 const CHEF_X = (i: number) => -2.4 + i * 1.6
@@ -74,7 +75,7 @@ export default function Game() {
             onPointerOut={() => (document.body.style.cursor = '')}
           >
             <boxGeometry args={[0.7, 0.55, 0.15]} />
-            <meshToonMaterial color="#f2e27a" />
+            <PropMat color="#f2e27a" />
           </mesh>
         </group>
       ))}

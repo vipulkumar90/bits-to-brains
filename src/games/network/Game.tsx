@@ -7,6 +7,7 @@ import { Block } from '../../scene/prim'
 import { useStore } from '../../state/store'
 import { finish } from '../shell'
 import { PIECES, ROADS, brokenRoad, goodRoad, send, start, won, type Net } from './logic'
+import { PropMat } from '../../scene/PropMat'
 
 const ROAD_Z = (r: number) => -1.6 + r * 1.6
 const HOME = -3.6
@@ -89,7 +90,7 @@ export default function Game() {
             onPointerOut={() => (document.body.style.cursor = '')}
           >
             <boxGeometry args={[SERVER - HOME, 0.08, 1]} />
-            <meshToonMaterial color="#7a8a86" />
+            <PropMat color="#7a8a86" />
           </mesh>
           <group ref={(g) => void (crosses.current[r] = g)} position={[0, 0.1, ROAD_Z(r)]}>
             <Block c="r" size={[0.9, 0.4, 0.2]} rotation={[0, 0.78, 0]} />

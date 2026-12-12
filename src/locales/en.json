@@ -25,7 +25,13 @@
     "inside": "Inside",
     "noGl": "This page needs WebGL to show the 3D board. Here are the parts in plain text instead.",
     "loading": "Loading the board",
-    "mascot": "Bitsy says"
+    "mascot": "Bitsy says",
+    "style": "Style",
+    "lookSwitch": "Switch to {{to}} style",
+    "look": {
+      "pixel": "8-bit",
+      "real": "Real"
+    }
   },
   "parts": {
     "cpu": {

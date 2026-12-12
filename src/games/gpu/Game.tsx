@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Physics, RigidBody, CuboidCollider, type RapierRigidBody } from '@react-three/rapier'
-import type { Group, MeshToonMaterial } from 'three'
+import type { Group } from 'three'
 import { useTranslation } from 'react-i18next'
 import { blip } from '../../game/progress'
 import { Block } from '../../scene/prim'
 import { useStore } from '../../state/store'
 import { finish } from '../shell'
 import { CELLS, COOLDOWN, MAX_PAINTERS, allPainted, morePainters, pickTarget } from './logic'
+import { PropMat, type PropMaterial } from '../../scene/PropMat'
 
 const SZ = 0.62
 const CX = (col: number) => (col - 3.5) * SZ
@@ -27,7 +28,7 @@ export default function Game() {
   const n = useRef(1)
   const clock = useRef(0)
   const shown = useRef('')
-  const tiles = useRef<(MeshToonMaterial | null)[]>([])
+  const tiles = useRef<(PropMaterial | null)[]>([])
   const people = useRef<(Group | null)[]>([])
   const done = useRef(false)
 
@@ -111,7 +112,7 @@ export default function Game() {
         >
           <mesh>
             <sphereGeometry args={[0.16, 8, 8]} />
-            <meshToonMaterial color="#ff6b8a" />
+            <PropMat color="#ff6b8a" />
           </mesh>
         </RigidBody>
       ))}
@@ -119,7 +120,7 @@ export default function Game() {
       {CELLS.map((c, i) => (
         <mesh key={i} position={[CX(c.col), 0.02, CZ(c.row)]}>
           <boxGeometry args={[SZ * 0.92, 0.06, SZ * 0.92]} />
-          <meshToonMaterial ref={(m) => void (tiles.current[i] = m)} color="#566660" />
+          <PropMat ref={(m) => void (tiles.current[i] = m)} color="#566660" />
         </mesh>
       ))}
       {/* the painters: a row of little blocks above the mural */}

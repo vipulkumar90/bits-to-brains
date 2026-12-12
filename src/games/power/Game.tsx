@@ -8,6 +8,7 @@ import { Block } from '../../scene/prim'
 import { useStore } from '../../state/store'
 import { finish } from '../shell'
 import { GAPS, GAP_X, GOAL, PLATFORMS, TILT, firstMissing, lineY, toggle } from './logic'
+import { PropMat } from '../../scene/PropMat'
 
 const POOL = 6
 const ZERO = { x: 0, y: 0, z: 0 }
@@ -126,7 +127,7 @@ export default function Game() {
         >
           <mesh castShadow>
             <sphereGeometry args={[0.18, 10, 10]} />
-            <meshToonMaterial color="#6ea8ff" />
+            <PropMat color="#6ea8ff" />
           </mesh>
         </RigidBody>
       ))}

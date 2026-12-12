@@ -38,6 +38,8 @@ export function Bitsy({ text, still }: { text: string; still: boolean }) {
 export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => void }) {
   const { t, i18n } = useTranslation()
   const [sound, toggleSound] = useSound()
+  const look = useStore((s) => s.look)
+  const setLook = useStore((s) => s.setLook)
   const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
   return (
     <header className="topbar">
@@ -59,6 +61,13 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
         ))}
         <button className="btn" onClick={toggleTheme}>
           {dark ? t('ui.light') : t('ui.dark')}
+        </button>
+        <button
+          className="btn"
+          onClick={() => setLook(look === 'real' ? 'pixel' : 'real')}
+          aria-label={t('ui.lookSwitch', { to: t(`ui.look.${look === 'real' ? 'pixel' : 'real'}`) })}
+        >
+          {t('ui.style')}: {t(`ui.look.${look}`)}
         </button>
         <button className="btn" aria-pressed={sound} onClick={toggleSound}>
           {t('ui.sound')}
