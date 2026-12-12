@@ -4,9 +4,7 @@ import type CameraControlsImpl from 'camera-controls'
 import { PARTS } from '../voxel/models/parts'
 import { S } from './Part'
 import { useStore, type PartId } from '../state/store'
-import { gameCamera } from '../games/cams'
-
-const HOME = { pos: [0, 8.4, 7], look: [0, 0.2, 0] } as const
+import { gameCamera, homeCamera } from '../games/cams'
 
 /** Orbit / zoom camera. Picking a part flies in (smooth setLookAt); going back flies home. */
 export function CameraRig({ still }: { still: boolean }) {
@@ -19,7 +17,8 @@ export function CameraRig({ still }: { still: boolean }) {
       const animate = !still
       const { phase } = useStore.getState()
       const playing = view !== 'board' && phase !== 'learn'
-      c.maxDistance = playing ? 50 : 13
+      const home = homeCamera(innerWidth / innerHeight)
+      c.maxDistance = playing ? 50 : home.max
       if (playing) {
         const g = gameCamera(view as PartId, innerWidth / innerHeight)
         void c.setLookAt(...g.pos, ...g.look, animate)
@@ -27,7 +26,7 @@ export function CameraRig({ still }: { still: boolean }) {
         return
       }
       if (view === 'board') {
-        void c.setLookAt(...HOME.pos, ...HOME.look, animate)
+        void c.setLookAt(...home.pos, ...home.look, animate)
         void c.setFocalOffset(0, 0, 0, animate)
         return
       }
@@ -52,7 +51,6 @@ export function CameraRig({ still }: { still: boolean }) {
       ref={ref}
       makeDefault
       minDistance={1.8}
-      maxDistance={13}
       minPolarAngle={0.25}
       maxPolarAngle={1.45}
       smoothTime={0.28}

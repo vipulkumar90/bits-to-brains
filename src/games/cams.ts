@@ -27,3 +27,9 @@ export function gameCamera(id: PartId, aspect: number) {
   const d = Math.min(45, Math.max(c.w / (TAN * aspect), c.h / TAN))
   return { pos: [0, c.y + d * Math.sin(c.el), d * Math.cos(c.el)] as const, look: [0, c.y, 0] as const }
 }
+
+/** Home view of the whole board: far enough that the turntable fits a narrow (phone) window too. */
+export function homeCamera(aspect: number) {
+  const d = Math.min(26, Math.max(10.5, 4.1 / (TAN * aspect)))
+  return { pos: [0, d * 0.77, d * 0.64] as const, look: [0, 0.2, 0] as const, max: Math.max(13, d * 1.25) }
+}

@@ -1,20 +1,41 @@
 # Bits to Brains
 
-Zoom from a whole computer down to a single 0 or 1. Ten levels played by clicking animated 8-bit pixel components (CPU, GPU, RAM, adders, gates, transistors), with a star challenge per level. English and Japanese, light and dark.
+A 3D, 8-bit voxel motherboard you can spin and poke. Click a part to open it up, learn what it does in plain words, then play a tiny game that makes the idea click. No computer knowledge needed. English and Japanese, light and dark.
 
-![Bits to Brains demo](docs/demo.gif)
+![The voxel motherboard](docs/screenshot.png)
+![Keep Cool, a physics game about fans and heat](docs/game.png)
 
 **Live:** https://vipulkumar90.github.io/bits-to-brains/
 
-## Levels
-OS, CPU, GPU, memory and bus, mux and decoder, adder, multiplier, logic gates, transistor, bit.
+## What you can do
+Drag to rotate the board, scroll or pinch to zoom, click any part (or use the bar at the bottom) to fly in. Each of the 8 parts has a short explanation, three "did you know" facts and one game:
+
+| Part | Says | Game | The idea |
+|---|---|---|---|
+| CPU | The Brain | Chef Rush | does tiny jobs one at a time, very fast; more cores = more at once |
+| RAM | Short-term memory | Remember Me | fast, but forgets when the power goes off |
+| Storage | The filing cabinet | Crate Stack | keeps everything, even without power |
+| GPU | The painter | Paint Rain | many simple workers beat one clever one |
+| Power | The heart | Light the Way | electricity needs a complete loop |
+| Fan | Keep cool | Keep Cool | working makes heat; fans move it away |
+| Network | The postman | Packet Post | the internet sends small parcels around broken roads |
+| Software | The boss (OS) | Traffic Cop | one boss takes turns so apps do not clash |
+
+Every game has an "I'm stuck" button, so nobody gets blocked.
 
 ## Run locally
 ```
 npm install
 npm run dev
-npm test
+npm test        # rules of every game + voxel mesher + data checks
+npm run build
 ```
+Browser smoke test (needs `npx playwright install chromium` and `npx vite preview --port 4173`): `node scripts/smoke.mjs cpu,ram,storage,gpu,power,fan,network,software`
 
 ## Tech
-Vite, React 19, TypeScript (strict), react-router, i18next, Vitest, oxlint, Playwright smoke test. All art is code: sprites are letter grids rendered as crisp SVG (`src/pixel`), animated with CSS `steps()`; opt-in square-wave sound via WebAudio. The maths (gates, adders, CPU) is plain TypeScript in `src/logic`, tested separately from the UI.
+- **three.js** with **@react-three/fiber** and **drei** for the scene and camera (CameraControls fly-ins).
+- **@react-three/postprocessing**: pixelation, bloom on the LEDs, hover outline, vignette give the 8-bit look.
+- **@react-three/rapier** (Rapier physics, loaded only when a physics game opens): Crate Stack, Paint Rain, Light the Way, Keep Cool.
+- Models are code: letter grids turned into one merged voxel mesh with hidden faces removed (`src/voxel`). No model files.
+- React 19, TypeScript (strict), zustand, motion, i18next, Vitest, oxlint. Game rules live in pure `logic.ts` files next to each game and are unit tested.
+- Opt-in square-wave sound (WebAudio). Respects `prefers-reduced-motion`. Falls back to plain text if WebGL is missing.

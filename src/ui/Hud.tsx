@@ -14,9 +14,10 @@ export function Bitsy({ text, still }: { text: string; still: boolean }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     if (still) return
-    let i = 0
+    // Progress comes from the clock, not a tick count, so a starved timer still catches up in one step.
+    const t0 = performance.now()
     const id = setInterval(() => {
-      i += 2
+      const i = Math.floor((performance.now() - t0) / 14)
       setN(i)
       if (i >= text.length) clearInterval(id)
     }, 28)

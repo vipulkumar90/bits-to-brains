@@ -414,3 +414,6 @@ body:has(.nogl) {
   cursor: not-allowed;
   box-shadow: none;
 }
+.hovertag[hidden] {
+  display: none;
+} /* display:grid above would otherwise win over the hidden attribute */
