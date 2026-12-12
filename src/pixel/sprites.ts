@@ -202,3 +202,24 @@ export function star(on: boolean) {
     (r) => r.replaceAll('c', c),
   )
 }
+
+/** Bitsy, the mascot: a green cube with eyes (12 x 12). `blink` closes the eyes. */
+export function bitsy(blink = false) {
+  const g = canvas(12, 12)
+  rect(g, 0, 0, 12, 12, 'k')
+  rect(g, 1, 1, 10, 10, 'G')
+  rect(g, 1, 1, 10, 1, 'w') // light edge on top
+  if (blink) {
+    rect(g, 3, 5, 2, 1, 'k')
+    rect(g, 7, 5, 2, 1, 'k')
+  } else {
+    rect(g, 3, 4, 2, 3, 'k')
+    rect(g, 7, 4, 2, 3, 'k')
+    put(g, 3, 4, 'w')
+    put(g, 7, 4, 'w')
+  }
+  rect(g, 4, 8, 4, 1, 'k') // smile
+  put(g, 3, 7, 'k')
+  put(g, 8, 7, 'k')
+  return toArt(g)
+}

@@ -1,115 +1,61 @@
-import { NavLink, Navigate, Route, Routes, Link, useParams } from 'react-router'
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LANGUAGES } from './i18n'
+import { World } from './scene/World'
+import { Dock, HoverTag, TopBar, Bitsy } from './ui/Hud'
+import { PartPanel } from './ui/PartPanel'
+import { reducedMotion } from './game/progress'
 import { useTheme } from './theme/useTheme'
-import { useSound, useStars } from './game/progress'
-import { Sprite } from './pixel/Sprite'
-import { star } from './pixel/sprites'
-import { LEVELS } from './levels/registry'
-import { Home } from './levels/board/Home'
+import { PART_IDS, syncHash, useStore } from './state/store'
 
-/** One level page: idea, widget, analogy, and zoom links to the neighbours. */
-function LevelPage() {
-  const { id } = useParams()
-  const { t } = useTranslation()
-  const i = LEVELS.findIndex((l) => l.id === id)
-  if (i < 0) return <Navigate to="/" replace />
-  const { Widget, size } = LEVELS[i]
-  const prev = LEVELS[i - 1]
-  const next = LEVELS[i + 1]
-  return (
-    <article>
-      <p className="level-kicker">
-        {t('ui.levelOf', { n: i + 1, total: LEVELS.length })} · {/\d/.test(size) && !size.includes('·') ? '~' : ''}
-        {size}
-      </p>
-      <h1 className="level-title">{t(`lvl.${id}.name`)}</h1>
-      <p className="idea">{t(`lvl.${id}.idea`)}</p>
-      <div className="grid2">
-        <section className="widget" aria-label={t(`lvl.${id}.name`)}>
-          <p className="label">{t(`lvl.${id}.tip`)}</p>
-          <Widget />
-        </section>
-        <aside className="analogy">
-          <h3>{t('ui.analogy')}</h3>
-          <p>{t(`lvl.${id}.analogy`)}</p>
-        </aside>
-      </div>
-      <nav className="hop" aria-label={t('ui.zoom')}>
-        {prev ? (
-          <Link to={`/${prev.id}`}>
-            {t('ui.zoomOut')}: {t(`lvl.${prev.id}.name`)}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link to={`/${next.id}`}>
-            {t('ui.zoomIn')}: {t(`lvl.${next.id}.name`)}
-          </Link>
-        ) : (
-          <span />
-        )}
-      </nav>
-    </article>
-  )
+/** Cheap check: can this browser make a WebGL2 context at all? */
+const hasWebGL = () => {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
 }
 
 export default function App() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { theme, toggle } = useTheme()
-  const [sound, toggleSound] = useSound()
-  const stars = useStars()
-  const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
-  return (
-    <div className="app">
-      <nav className="rail" aria-label={t('ui.levels')}>
-        <ol>
-          {LEVELS.map((l, i) => (
-            <li key={l.id}>
-              <NavLink
-                to={`/${l.id}`}
-                aria-label={t(`lvl.${l.id}.name`) + (stars.includes(l.id) ? `, ${t('ui.done')}` : '')}
-              >
-                <span className="tick" aria-hidden />
-                <span>
-                  <span className="num">{String(i + 1).padStart(2, '0')}</span>{' '}
-                  {stars.includes(l.id) && <Sprite art={star(true)} scale={1} />}{' '}
-                  <span className="name">{t(`lvl.${l.id}.name`)}</span>
-                </span>
-              </NavLink>
-            </li>
-          ))}
-        </ol>
-        <p className="scale" aria-hidden>
-          30 cm → 0|1
-        </p>
-      </nav>
-      <main>
-        <div className="topbar">
-          <button className="btn" aria-pressed={sound} onClick={toggleSound}>
-            {t('ui.sound')}
-          </button>
-          <button className="btn" onClick={toggle}>
-            {theme === 'dark' ? t('ui.light') : t('ui.dark')}
-          </button>
-          {LANGUAGES.map((l) => (
-            <button
-              key={l.code}
-              className="btn"
-              aria-pressed={lang === l.code}
-              lang={l.code}
-              onClick={() => void i18n.changeLanguage(l.code)}
-            >
-              {l.label}
-            </button>
-          ))}
-        </div>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/:id" element={<LevelPage />} />
-        </Routes>
+  const still = useMemo(() => reducedMotion(), [])
+  const gl = useMemo(() => hasWebGL(), [])
+  const view = useStore((s) => s.view)
+  useEffect(() => syncHash(), [])
+
+  if (!gl) {
+    // No WebGL: show every part as plain text so the lessons are still readable.
+    return (
+      <main className="nogl">
+        <h1>{t('meta.title')}</h1>
+        <p>{t('ui.noGl')}</p>
+        {PART_IDS.map((id) => (
+          <section key={id}>
+            <h2>
+              {t(`parts.${id}.nick`)} ({t(`parts.${id}.name`)})
+            </h2>
+            <p>{t(`parts.${id}.tag`)}</p>
+            <p>{t(`parts.${id}.ana`)}</p>
+          </section>
+        ))}
       </main>
+    )
+  }
+  return (
+    <div className="stage">
+      <World dark={theme === 'dark'} still={still} />
+      <div className="hud">
+        <TopBar dark={theme === 'dark'} toggleTheme={toggle} />
+        {view === 'board' && (
+          <div className="hintcard">
+            <Bitsy text={t('ui.hint')} still={still} />
+          </div>
+        )}
+        <PartPanel still={still} />
+        <Dock />
+        <HoverTag />
+      </div>
     </div>
   )
 }

@@ -26,7 +26,7 @@ export const stamp = (g: Grid, x: number, y: number, rows: string[]) =>
 export const toArt = (g: Grid): string[] => g.map((r) => r.join(''))
 
 /** 3x5 pixel font: each glyph is 5 rows of 3 bits (bit 2 = left column). Enough for chip labels. */
-const FONT: Record<string, number[]> = {
+export const FONT: Record<string, number[]> = {
   A: [2, 5, 7, 5, 5],
   B: [6, 5, 6, 5, 6],
   C: [3, 4, 4, 4, 3],
