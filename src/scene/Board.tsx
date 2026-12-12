@@ -4,6 +4,7 @@ import type { Group } from 'three'
 import { VoxelMesh } from '../voxel/Voxels'
 import { PARTS, boardSubs } from '../voxel/models/parts'
 import { Part, S } from './Part'
+import { Alive } from './Alive'
 import { useStore } from '../state/store'
 
 const TAU = Math.PI * 2
@@ -45,6 +46,7 @@ export function Board({ still }: { still: boolean }) {
           <VoxelMesh key={s.id} grid={s.grid} scale={S} position={[s.pos[0] * S, s.pos[1] * S, s.pos[2] * S]} />
         ),
       )}
+      <Alive still={still} />
       {Object.values(PARTS).map((m) => (
         <Part key={m.id} model={m} still={still} />
       ))}
