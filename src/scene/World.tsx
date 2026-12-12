@@ -5,11 +5,13 @@ import { Selection } from '@react-three/postprocessing'
 import { Board } from './Board'
 import { CameraRig } from './CameraRig'
 import { Post } from './Post'
+import { GameStage } from '../games/GameStage'
 import { useStore } from '../state/store'
 
 /** The one pinned canvas. Everything 3D lives under here; HTML UI floats above it. */
 export function World({ dark, still }: { dark: boolean; still: boolean }) {
   const setQuality = useStore((s) => s.setQuality)
+  const playing = useStore((s) => s.view !== 'board' && s.phase !== 'learn')
   // Pause rendering while the tab is hidden (r3f-sandbox rule): saves battery.
   useEffect(() => {
     const v = () => document.documentElement.toggleAttribute('data-hidden', document.hidden)
@@ -47,7 +49,10 @@ export function World({ dark, still }: { dark: boolean; still: boolean }) {
       <pointLight position={[-4, 3, -3]} intensity={dark ? 8 : 0} color="#5df2a6" distance={9} />
       <Suspense fallback={null}>
         <Selection>
-          <Board still={still} />
+          <group visible={!playing}>
+            <Board still={still} />
+          </group>
+          <GameStage />
           <Post dark={dark} />
         </Selection>
       </Suspense>

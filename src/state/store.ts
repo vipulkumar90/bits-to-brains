@@ -18,7 +18,16 @@ interface State {
   quality: Quality
   /** performance.now() of the last drag/zoom, so the turntable can wait before spinning again. */
   lastInteract: number
+  /** Bumped by the "I'm stuck" button; each game reacts by helping (or solving a step). */
+  assist: number
+  /** Bumped to restart the running game from scratch. */
+  round: number
+  /** One line + 0..1 progress the running game reports for the HUD (and screen readers). */
+  status: { text: string; progress: number }
   select: (v: View) => void
+  bumpAssist: () => void
+  restart: () => void
+  setStatus: (text: string, progress: number) => void
   setPhase: (p: Phase) => void
   hover: (p: PartId | null) => void
   setQuality: (q: Quality) => void
@@ -31,7 +40,13 @@ export const useStore = create<State>((set) => ({
   hovered: null,
   quality: 'high',
   lastInteract: 0,
+  assist: 0,
+  round: 0,
+  status: { text: '', progress: 0 },
   select: (view) => set({ view, phase: 'learn', hovered: null }),
+  bumpAssist: () => set((s) => ({ assist: s.assist + 1 })),
+  restart: () => set((s) => ({ round: s.round + 1, phase: 'play', assist: 0, status: { text: '', progress: 0 } })),
+  setStatus: (text, progress) => set({ status: { text, progress } }),
   setPhase: (phase) => set({ phase }),
   hover: (hovered) => set({ hovered }),
   setQuality: (quality) => set({ quality }),

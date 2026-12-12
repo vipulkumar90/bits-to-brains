@@ -16,6 +16,13 @@ export function CameraRig({ still }: { still: boolean }) {
       if (!c) return
       const { view } = useStore.getState()
       const animate = !still
+      const { phase } = useStore.getState()
+      if (view !== 'board' && phase !== 'learn') {
+        // Game stages are built around the origin: a fixed, slightly tilted front view.
+        void c.setLookAt(0, 6.2, 5.6, 0, 0, 0, animate)
+        void c.setFocalOffset(0, 0, 0, animate)
+        return
+      }
       if (view === 'board') {
         void c.setLookAt(...HOME.pos, ...HOME.look, animate)
         void c.setFocalOffset(0, 0, 0, animate)
@@ -30,7 +37,7 @@ export function CameraRig({ still }: { still: boolean }) {
       void c.setFocalOffset(wide ? d * 0.32 : 0, wide ? 0 : -d * 0.3, 0, animate)
     }
     fly()
-    return useStore.subscribe((s, prev) => s.view !== prev.view && fly())
+    return useStore.subscribe((s, prev) => (s.view !== prev.view || s.phase !== prev.phase) && fly())
   }, [still])
   return (
     <CameraControls

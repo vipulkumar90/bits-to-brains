@@ -199,5 +199,11 @@
         "label": "名札"
       }
     }
+  },
+  "game": {
+    "cpu": {
+      "status": "{{served}} / {{goal}} 皿 · 料理人 {{chefs}}人",
+      "hire": "料理人をやとう"
+    }
   }
 }

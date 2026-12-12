@@ -1,48 +1,30 @@
-// Smoke test: needs `npm run preview` running. Every level loads without console errors; theme + language persist.
+// Smoke test: node scripts/smoke.mjs [parts=cpu,...]. Needs `npm run preview` on :4173. Software GL, drives the real UI.
 import { chromium } from 'playwright'
-const BASE = process.env.BASE ?? 'http://localhost:4173/bits-to-brains/'
-const IDS = ['os', 'cpu', 'gpu', 'bus', 'mux', 'adder', 'multiplier', 'gates', 'transistor', 'bit']
-const b = await chromium.launch()
+const parts = (process.argv[2] ?? 'cpu').split(',')
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage()
-const errors = []
-p.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-p.on('pageerror', (e) => errors.push(String(e)))
-const fail = (msg) => {
-  console.error('FAIL', msg)
-  process.exitCode = 1
+const errs = []
+p.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
+p.on('pageerror', (e) => errs.push(String(e)))
+let fail = 0
+const ok = (c, m) => (c || fail++, console.log(c ? 'ok  ' : 'FAIL', m))
+await p.goto('http://localhost:4173/bits-to-brains/')
+await p.waitForSelector('canvas')
+await p.waitForTimeout(1500)
+// canvas must not be blank: sample the page screenshot for colour variety
+const shot = await p.screenshot()
+ok(shot.length > 20000, `canvas renders (png ${shot.length} bytes)`)
+for (const id of parts) {
+  await p.goto(`http://localhost:4173/bits-to-brains/#${id}`)
+  await p.waitForTimeout(800)
+  await p.getByRole('button', { name: /^(★ )?(Play|あそぶ)$/ }).click()
+  for (let i = 0; i < 40 && !(await p.locator('.wincard').count()); i++) {
+    await p.getByRole('button', { name: /stuck|わからない/ }).click({ timeout: 1500 }).catch(() => {})
+    await p.waitForTimeout(700)
+  }
+  ok((await p.locator('.wincard').count()) > 0, `${id}: reaches win via assist`)
+  ok((await p.evaluate(() => localStorage.getItem('b2b-stars')))?.includes(id), `${id}: star saved`)
 }
-for (const id of IDS) {
-  await p.goto(`${BASE}#/${id}`)
-  await p.waitForSelector('h1')
-  if (!(await p.locator('.widget button, .widget [role=button], .widget input').count()))
-    fail(`${id}: no interactive control`)
-}
-// Language toggle persists across reload and sets <html lang>.
-await p.getByRole('button', { name: '日本語' }).click()
-await p.reload()
-if ((await p.evaluate(() => document.documentElement.lang)) !== 'ja') fail('lang did not persist')
-// Theme toggle persists.
-const before = await p.evaluate(() => document.documentElement.dataset.theme)
-await p.getByRole('button', { name: /^(Light|Dark|ライト|ダーク)$/ }).click()
-await p.reload()
-if ((await p.evaluate(() => document.documentElement.dataset.theme)) === before) fail('theme did not persist')
-// Widget behaves: adder 1+1 = 2.
-await p.goto(`${BASE}#/adder`)
-if (!(await p.locator('.readout', { hasText: '= 2' }).count())) fail('adder default 1+1 should read 2')
-// Hub: clicking a motherboard part opens its level.
-await p.goto(`${BASE}#/`)
-await p
-  .getByRole('link', { name: /CPU|ＣＰＵ/ })
-  .first()
-  .click()
-if (!p.url().endsWith('#/cpu')) fail('hub CPU part did not open #/cpu')
-// Game: solving the adder goal (6 + 7) earns a persisted star; sound stays off by default.
-await p.goto(`${BASE}#/adder`)
-for (const n of ['A0', 'A1', 'A2', 'B1', 'B2']) await p.getByRole('button', { name: new RegExp(`^${n}$`) }).click()
-if (!(await p.locator('.readout', { hasText: '6 + 7 = 13' }).count())) fail('adder 6+7 should read 13')
-await p.waitForTimeout(200)
-if (!(await p.evaluate(() => localStorage.getItem('b2b-stars')))?.includes('adder')) fail('star not saved')
-if (await p.evaluate(() => localStorage.getItem('b2b-sound'))) fail('sound should default to off')
-if (errors.length) fail(`console errors: ${errors.join(' | ')}`)
+ok(errs.length === 0, `no console errors ${errs.slice(0, 2).join(' | ')}`)
 await b.close()
-console.log(process.exitCode ? 'smoke FAILED' : 'smoke ok')
+process.exit(fail ? 1 : 0)

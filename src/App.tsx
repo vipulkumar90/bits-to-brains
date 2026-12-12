@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { World } from './scene/World'
 import { Dock, HoverTag, TopBar, Bitsy } from './ui/Hud'
 import { PartPanel } from './ui/PartPanel'
+import { GameHud } from './ui/GameHud'
 import { reducedMotion } from './game/progress'
 import { useTheme } from './theme/useTheme'
 import { PART_IDS, syncHash, useStore } from './state/store'
@@ -53,6 +54,7 @@ export default function App() {
           </div>
         )}
         <PartPanel still={still} />
+        <GameHud />
         <Dock />
         <HoverTag />
       </div>

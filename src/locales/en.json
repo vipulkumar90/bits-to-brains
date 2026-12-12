@@ -199,5 +199,11 @@
         "label": "Name tag"
       }
     }
+  },
+  "game": {
+    "cpu": {
+      "status": "Served {{served}} of {{goal}}} · chefs {{chefs}}",
+      "hire": "Hire a chef"
+    }
   }
 }
