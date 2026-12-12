@@ -32,7 +32,8 @@ function LevelPage() {
   return (
     <article>
       <p className="level-kicker">
-        {t('ui.levelOf', { n: i + 1, total: LEVELS.length })} · {size}
+        {t('ui.levelOf', { n: i + 1, total: LEVELS.length })} · {/\d/.test(size) && !size.includes('·') ? '~' : ''}
+        {size}
       </p>
       <h1 className="level-title">{t(`lvl.${id}.name`)}</h1>
       <p className="idea">{t(`lvl.${id}.idea`)}</p>
