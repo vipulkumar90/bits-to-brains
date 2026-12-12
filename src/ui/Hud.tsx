@@ -74,6 +74,7 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
         <button
           className="btn"
           aria-pressed={sound}
+          data-sound-toggle
           onClick={() => {
             toggleSound()
             if (!sound) sfx.chime() // turning sound on plays the power-up chime

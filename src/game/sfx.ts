@@ -13,8 +13,8 @@ const load = () => (lib ??= import('zzfx'))
 function play(...p: number[]) {
   if (!soundOn()) return
   void load()
-    .then((m) => {
-      void m.ZZFX.audioContext.resume()
+    .then(async (m) => {
+      await m.ZZFX.audioContext.resume() // wait until the context is really running, or the first sound can be dropped
       m.zzfx(...p)
     })
     .catch(() => undefined) // no audio support: stay silent
@@ -55,7 +55,7 @@ export function fanHum(level: number) {
     hum = 'loading'
     void load()
       .then((m) => {
-        const samples = m.ZZFX.buildSamples(1, 0, 62, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0.45, 0, 0, 0, 1, 0, 0.25)
+        const samples = m.ZZFX.buildSamples(1, 0, 120, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 1, 0, 0.25) // ~120 Hz + noise: audible on laptop speakers (62 Hz was not)
         const src = m.ZZFX.playSamples([samples], 0, 1, 0, true)
         hum = { src, on: true }
       })
@@ -63,7 +63,27 @@ export function fanHum(level: number) {
     return
   }
   const h = hum
-  const g = want ? 0.5 * Math.min(1, level) : 0
+  const g = want ? 0.7 * Math.min(1, level) : 0
   h.src.gainNode.gain.value += (g - h.src.gainNode.gain.value) * 0.1 // glide: no clicks
   h.src.playbackRate.value = 0.7 + 0.6 * Math.min(1, level)
+}
+
+/**
+ * Browsers block audio until the first click, tap or key press. If Sound was saved as ON, the page would otherwise
+ * stay silent after a reload, so the first gesture wakes the audio engine and plays the power-up chime.
+ */
+export function armAudio() {
+  const go = (e: Event) => {
+    removeEventListener('pointerdown', go, true)
+    removeEventListener('keydown', go, true)
+    if (!soundOn()) return
+    // The Sound button plays its own chime when it turns sound on; do not talk over someone switching it off.
+    if (e.target instanceof Element && e.target.closest('[data-sound-toggle]')) return
+    void load()
+      .then((m) => m.ZZFX.audioContext.resume())
+      .then(() => sfx.chime())
+      .catch(() => undefined)
+  }
+  addEventListener('pointerdown', go, true)
+  addEventListener('keydown', go, true)
 }
