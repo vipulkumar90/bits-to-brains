@@ -1,6 +1,7 @@
 /** All eight clickable parts, built from voxel boxes. Dimensions are in voxels (1 voxel = 0.1 world units). */
 import { VoxelGrid } from '../grid'
 import type { PartModel, Sub } from './types'
+import { detailBoard } from './board-detail'
 
 const sub = (
   id: string,
@@ -40,6 +41,10 @@ function cpu(): PartModel {
     socket.set(0, 1, i, 'g')
     socket.set(15, 1, i, 'g')
   }
+  // contact-pin field inside the socket, a retention frame on the rim and a lever arm
+  for (let x = 2; x < 14; x += 2) for (let z = 2; z < 14; z += 2) socket.set(x, 1, z, 'y')
+  for (let i = 0; i < 16; i += 2) socket.set(i, 1, 1, 's').set(i, 1, 14, 's')
+  socket.box(15, 1, 2, 1, 2, 1, 'g').box(15, 3, 2, 1, 1, 12, 'g').set(15, 2, 13, 'r')
   const pcb = new VoxelGrid().box(0, 0, 0, 12, 1, 12, 'B')
   for (let i = 1; i < 11; i += 2) {
     pcb.set(i, 0, 0, 'y')
@@ -47,9 +52,20 @@ function cpu(): PartModel {
     pcb.set(0, 0, i, 'y')
     pcb.set(11, 0, i, 'y')
   }
+  // little decoupling parts in the free rim of the chip carrier
+  for (let i = 2; i < 10; i += 2) {
+    pcb.set(i, 1, 0, 'C').set(i, 1, 11, 'k')
+    pcb.set(0, 1, i, 'k').set(11, 1, i, 'C')
+  }
+  pcb.set(0, 0, 0, 'w') // pin-1 triangle mark
+  // the die is four cores: two light, two glowing in a different colour
   const die = new VoxelGrid().box(0, 0, 0, 4, 1, 4, 'L')
+  die.box(0, 0, 0, 2, 1, 2, 'G').box(2, 0, 2, 2, 1, 2, 'G')
   const lid = new VoxelGrid().box(0, 0, 0, 10, 2, 10, 's')
+  lid.box(1, 1, 1, 8, 1, 8, 'g').box(0, 1, 0, 10, 1, 1, 's').box(0, 1, 9, 10, 1, 1, 's') // raised rim, brushed top
   lid.set(0, 1, 0, 'k') // pin-1 corner mark
+  for (let i = 2; i < 8; i += 2) lid.set(i, 1, 4, 'd').set(i + 1, 1, 5, 'd') // laser-etched marks
+  lid.box(7, 1, 7, 2, 1, 2, 'k')
   return {
     id: 'cpu',
     focus: [0, 5, -2],
@@ -67,8 +83,18 @@ function cpu(): PartModel {
 // ---------------- RAM: two upright sticks ----------------
 function stick() {
   const g = new VoxelGrid().box(1, 0, 0, 1, 12, 16, 'B')
-  for (const z of [1, 5, 9, 13]) g.box(2, 3, z - 1 > 0 ? z - 1 : 0, 1, 7, 3, 'k')
-  for (let z = 0; z < 16; z += 2) g.set(1, 0, z, 'y')
+  // memory chips on both faces, with a white pin-1 dot and a printed label stripe
+  for (const z of [1, 5, 9, 13]) {
+    const zz = z - 1 > 0 ? z - 1 : 0
+    g.box(2, 3, zz, 1, 7, 3, 'k').box(0, 3, zz, 1, 7, 3, 'k')
+    g.set(2, 9, zz, 'w')
+      .set(0, 9, zz, 'w')
+      .set(2, 6, zz + 1, 'g')
+  }
+  for (let z = 0; z < 16; z += 2) g.set(1, 0, z, 'y').set(0, 0, z, 'y').set(2, 0, z, 'y') // gold fingers
+  g.box(1, 0, 8, 1, 2, 1, '.') // key notch: stops the stick going in backwards
+  for (const z of [3, 11]) g.set(2, 2, z, 'C').set(0, 2, z, 'C') // tiny capacitors between the chips
+  g.box(1, 11, 0, 1, 1, 2, 'w').box(1, 11, 14, 1, 1, 2, 'w') // ejector ears
   g.set(1, 11, 7, 'G') // activity LED
   return g
 }
@@ -87,9 +113,14 @@ const ram = (): PartModel => ({
 function storage(): PartModel {
   const pcb = new VoxelGrid().box(0, 0, 0, 12, 1, 4, 'B')
   for (let z = 0; z < 4; z++) pcb.set(0, 0, z, 'y')
-  const chipA = new VoxelGrid().box(0, 0, 0, 3, 1, 3, 'k')
-  const chipB = new VoxelGrid().box(0, 0, 0, 3, 1, 3, 'k').set(1, 0, 1, 'g')
-  const label = new VoxelGrid().box(0, 0, 0, 3, 1, 3, 'b')
+  pcb.set(0, 0, 1, 'B') // the connector key gap
+  pcb.box(6, 1, 0, 1, 1, 1, 'C').box(6, 1, 3, 1, 1, 1, 'k').box(10, 1, 0, 1, 1, 1, 'k').box(10, 1, 3, 1, 1, 1, 'C')
+  pcb.set(11, 0, 1, '.').set(11, 0, 2, '.') // screw notch at the far end
+  pcb.set(11, 0, 0, 'g').set(11, 0, 3, 'g')
+  const chipA = new VoxelGrid().box(0, 0, 0, 3, 1, 3, 'k').set(0, 0, 0, 'w')
+  chipA.set(1, 0, 1, 'd') // controller
+  const chipB = new VoxelGrid().box(0, 0, 0, 3, 1, 3, 'k').set(1, 0, 1, 'g').set(0, 0, 0, 'w')
+  const label = new VoxelGrid().box(0, 0, 0, 3, 1, 3, 'b').box(0, 0, 1, 3, 1, 1, 'w').set(2, 0, 2, 'k')
   return {
     id: 'storage',
     focus: [-20, 5, -8],
@@ -108,9 +139,20 @@ function storage(): PartModel {
 function gpu(): PartModel {
   const pcb = new VoxelGrid().box(0, 0, 0, 32, 1, 9, 'B')
   for (let x = 4; x < 28; x += 2) pcb.set(x, -1, 4, 'y')
+  // graphics chip with memory chips around it, power-stage chokes and traces (visible when the shroud lifts off)
+  pcb.box(12, 1, 2, 8, 1, 5, 'd').box(13, 2, 3, 6, 1, 3, 'k').box(14, 2, 4, 4, 1, 1, 'L').set(12, 1, 2, 'w')
+  for (let i = 0; i < 4; i++) pcb.box(4, 1, 1 + i * 2, 3, 1, 1, 'k').box(23, 1, 1 + i * 2, 3, 1, 1, 'k') // memory
+  for (let x = 28; x < 31; x++)
+    pcb.box(x, 1, 1, 1, 2, 2, 'd').box(x, 1, 6, 1, 2, 2, 'd').set(x, 3, 1, 'g').set(x, 3, 6, 'g')
+  for (let x = 2; x < 31; x += 2) pcb.set(x, 0, 8, 'y').set(x, 0, 0, 'C') // pads and a copper rail
+  pcb.box(2, 1, 4, 1, 1, 3, 'C').box(8, 1, 7, 3, 1, 1, 'C').box(20, 1, 7, 3, 1, 1, 'k')
   const shroud = new VoxelGrid().box(0, 0, 0, 32, 2, 9, 'd')
   for (const cx of [9, 22]) shroud.disc(cx, 4, 0, 2, 4, '.') // fan holes (hole punched in x/z)
+  shroud.box(0, 1, 0, 32, 1, 1, 'k').box(0, 1, 8, 32, 1, 1, 'k').box(14, 1, 8, 5, 1, 1, 'G') // trim and a glowing logo bar
+  for (let x = 2; x < 30; x += 4) shroud.set(x, 1, 1, 'g').set(x + 1, 1, 7, 'g') // screws
   const bracket = new VoxelGrid().box(0, 0, 0, 1, 6, 9, 'g')
+  for (const z of [1, 4]) bracket.box(0, 3, z, 1, 2, 2, 'k') // video-out openings
+  bracket.box(0, 0, 7, 1, 2, 1, 'k').set(0, 5, 4, 'k')
   const fan = wheel(3, 1, 'g', 'w')
   return {
     id: 'gpu',
@@ -119,9 +161,9 @@ function gpu(): PartModel {
     labelY: 15,
     subs: [
       sub('pcb', pcb, [-18, 7, 9], [32, 1, 9]),
-      sub('shroud', shroud, [-18, 8, 9], [32, 2, 9], [0, 10, 0]),
-      sub('fanA', fan, [-12, 10, 11], [7, 7, 1], [0, 14, 0], { spin: { axis: 'y', speed: 4 } }),
-      sub('fanB', fan, [1, 10, 11], [7, 7, 1], [0, 18, 0], { spin: { axis: 'y', speed: 4 } }),
+      sub('shroud', shroud, [-18, 9, 9], [32, 2, 9], [0, 10, 0]),
+      sub('fanA', fan, [-12, 11, 11], [7, 7, 1], [0, 14, 0], { spin: { axis: 'y', speed: 4 } }),
+      sub('fanB', fan, [1, 11, 11], [7, 7, 1], [0, 18, 0], { spin: { axis: 'y', speed: 4 } }),
       sub('bracket', bracket, [-19, 5, 9], [1, 6, 9], [-6, 0, 0]),
     ],
   }
@@ -132,9 +174,20 @@ function power(): PartModel {
   const body = new VoxelGrid().box(0, 0, 0, 14, 10, 12, 'd')
   for (let x = 2; x < 12; x += 2) for (let y = 2; y < 8; y += 2) body.set(x, y, 12 - 1, 'd') // vents
   body.box(10, 7, 11, 2, 2, 1, 'y').set(2, 8, 11, 'R')
-  const cable = new VoxelGrid().box(0, 0, 0, 12, 1, 1, 'y')
+  body.box(1, 9, 1, 12, 1, 10, 'm').box(2, 9, 2, 6, 1, 3, 'y').box(2, 9, 6, 8, 1, 3, 'k') // top label with a warning plate
+  for (const [x, y] of [
+    [2, 1],
+    [11, 1],
+    [2, 8],
+    [11, 8],
+  ])
+    body.set(x, y, 11, 'g') // front screws
+  for (let x = 3; x < 11; x += 2) body.box(x, 3, 12, 1, 4, 1, 'k') // fan grille slots
+  body.box(8, 2, 0, 4, 3, 1, 'g').box(9, 3, 0, 2, 1, 1, 'k').box(1, 4, 0, 2, 2, 1, 'R') // mains socket + red rocker switch
+  const cable = new VoxelGrid().box(0, 0, 0, 12, 1, 1, 'y').box(0, 0, 1, 12, 1, 1, 'r').box(0, 0, 2, 12, 1, 1, 'k')
   const conn = new VoxelGrid().box(0, 0, 0, 2, 3, 8, 'w')
-  for (let z = 1; z < 8; z += 2) conn.set(1, 3 - 1, z, 'k')
+  for (let z = 0; z < 8; z++) conn.set(z % 2, 3 - 1, z, 'k').set((z + 1) % 2, 3 - 1, z, 'y') // 24 pin holes, checker pattern
+  conn.box(0, 0, 3, 1, 1, 2, 'g')
   return {
     id: 'power',
     focus: [-36, 5, -6],
@@ -154,8 +207,27 @@ function fan(): PartModel {
   for (let x = 1; x < 15; x++)
     for (let y = 1; y < 15; y++)
       if ((x - 7.5) ** 2 + (y - 7.5) ** 2 <= 49) for (let z = 0; z < 2; z++) frame.set(x, y, z, '.')
+  // mounting screws, 3 spokes holding the motor, and a glowing ring light round the opening
+  for (const [x, y] of [
+    [0, 0],
+    [15, 0],
+    [0, 15],
+    [15, 15],
+  ])
+    frame.set(x, y, 0, 'g').set(x, y, 1, 'g')
+  for (let x = 0; x < 16; x++)
+    for (let y = 0; y < 16; y++) {
+      const d2 = (x - 7.5) ** 2 + (y - 7.5) ** 2
+      if (d2 > 49 && d2 <= 58) frame.set(x, y, 1, 'L')
+    }
+  frame.box(1, 7, 0, 6, 1, 1, 'd').box(9, 8, 0, 6, 1, 1, 'd').box(8, 9, 0, 1, 6, 1, 'd') // spokes
+  frame.box(7, 7, 0, 2, 2, 1, 'd')
   const blades = wheel(6, 1, 'g', 'w')
-  const stand = new VoxelGrid().box(0, 0, 0, 6, 2, 4, 'd')
+  const stand = new VoxelGrid()
+    .box(0, 0, 0, 6, 2, 4, 'd')
+    .box(0, 0, 0, 6, 1, 1, 'k')
+    .box(0, 0, 3, 6, 1, 1, 'k')
+    .box(2, 1, 1, 2, 1, 2, 'g')
   return {
     id: 'fan',
     focus: [14, 9, -26],
@@ -173,8 +245,13 @@ function fan(): PartModel {
 function network(): PartModel {
   const card = new VoxelGrid().box(0, 0, 0, 8, 8, 1, 'B')
   for (let x = 0; x < 8; x += 2) card.set(x, 0, 0, 'y')
-  card.box(2, 2, 0, 4, 4, 1, 'k').set(3, 3, 0, 'L')
+  card.box(2, 2, 0, 4, 4, 1, 'k').set(3, 3, 0, 'L').set(2, 2, 0, 'w')
+  card.set(1, 1, 0, 'C').set(6, 1, 0, 'k').set(1, 6, 0, 'k').set(6, 6, 0, 'C') // small parts round the chip
+  card.set(0, 7, 0, 'y').set(7, 7, 0, 'y').set(7, 4, 0, 'g').set(0, 4, 0, 'g') // antenna sockets
+  card.box(3, 6, 0, 2, 1, 1, 'C') // trace to the antenna sockets
   const antenna = new VoxelGrid().box(0, 0, 0, 1, 12, 1, 'k').box(0, 12, 0, 1, 1, 1, 'R')
+  antenna.box(-1, 0, -1, 3, 1, 3, 'g').box(0, 1, 0, 1, 2, 1, 'g') // hinge base
+  for (const y of [4, 7, 10]) antenna.set(0, y, 0, 'd')
   return {
     id: 'network',
     focus: [24, 8, 14],
@@ -192,6 +269,11 @@ function network(): PartModel {
 function software(): PartModel {
   const body = new VoxelGrid().box(0, 0, 0, 12, 14, 3, 'p')
   body.box(1, 1, 3, 10, 4, 1, 'k').box(2, 7, 3, 8, 6, 1, 'w')
+  for (let x = 2; x < 10; x += 2) body.set(x, 0, 0, 'y').set(x, 0, 1, 'y').set(x, 0, 2, 'y') // edge contacts
+  body.box(0, 13, 0, 2, 1, 3, '.') // notch
+  for (let y = 3; y < 12; y += 2) body.set(0, y, 1, 'v').set(11, y, 1, 'v') // grip ridges
+  body.set(10, 12, 3, 'G') // power light
+  body.box(2, 2, 3, 3, 1, 1, 'g').box(7, 2, 3, 3, 1, 1, 'g')
   const glow = new VoxelGrid().box(0, 0, 0, 8, 1, 1, 'G')
   const label = new VoxelGrid().text(0, 0, 0, 'OS', 'k')
   return {
@@ -237,7 +319,11 @@ export function boardSubs(): Sub[] {
   trace(20, 24, 1, 6)
   // slots + mounting holes + capacitors
   b.box(10, 3, 30, 34, 1, 2, 'k') // GPU slot
-  b.box(36, 3, 8, 2, 1, 18, 'k').box(40, 3, 8, 2, 1, 18, 'k') // RAM slots
+  // RAM slots sit exactly under the two sticks (x 44..46 and 48..50), with a latch at each end
+  for (const x of [44, 48]) {
+    b.box(x, 3, 8, 3, 1, 17, 'k').box(x + 1, 4, 9, 1, 1, 15, 'd')
+    b.box(x, 3, 7, 3, 3, 1, 'w').box(x, 3, 25, 3, 3, 1, 'w')
+  }
   for (const [x, z] of [
     [2, 2],
     [53, 2],
@@ -256,6 +342,7 @@ export function boardSubs(): Sub[] {
     b.box(x, 3, z, 2, 3, 2, 'k').box(x, 5, z, 2, 1, 2, 'g')
   // 8 tiny glowing status LEDs along the front edge
   for (let i = 0; i < 6; i++) b.set(30 + i * 3, 3, 38, i % 3 === 0 ? 'G' : i % 3 === 1 ? 'Y' : 'R')
+  detailBoard(b)
   const disc = new VoxelGrid().disc(0, 0, -3, 3, 46, 'd')
   disc.disc(0, 0, -1, 1, 46, 'k') // dark rim on top
   disc.disc(0, 0, -1, 1, 44, 's')

@@ -15,6 +15,7 @@ export const VOXEL_COLORS: Record<string, string> = {
   C: '#c8783c',
   p: '#e868a0',
   m: '#3a4742',
+  q: '#9fb0a6', // silkscreen ink: softer than white so it never blooms
   // Glowing colours (caught by the bloom effect): LEDs, die, screens.
   G: '#5df2a6',
   Y: '#ffd84a',

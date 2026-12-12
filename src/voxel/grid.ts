@@ -22,6 +22,15 @@ export class VoxelGrid {
         if (i * i + k * k <= r * r + r * 0.6) for (let j = 0; j < h; j++) this.set(cx + i, y + j, cz + k, c)
     return this
   }
+  /** Same font lying flat on the x/z plane at height y (silkscreen: reads left to right from the +z side). */
+  flat(x: number, y: number, z: number, s: string, c: string) {
+    ;[...s].forEach((ch, n) =>
+      (FONT[ch] ?? FONT[' ']).forEach((bits, row) => {
+        for (let i = 0; i < 3; i++) if (bits & (4 >> i)) this.set(x + n * 4 + i, y, z + row, c)
+      }),
+    )
+    return this
+  }
   /** 3x5 pixel text standing upright on the x/y plane at depth z (reads left to right when seen from +z). */
   text(x: number, y: number, z: number, s: string, c: string) {
     ;[...s].forEach((ch, n) =>
