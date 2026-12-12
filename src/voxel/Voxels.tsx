@@ -15,8 +15,12 @@ import { useStore } from '../state/store'
 
 // 3-step toon ramp, nearest-filtered: lighting becomes 3 flat bands, like old console shading.
 const ramp = new DataTexture(new Uint8Array([110, 190, 255]), 3, 1, RedFormat)
-ramp.minFilter = ramp.magFilter = NearestFilter
-ramp.needsUpdate = true
+// Anime: just two bands, a soft shadow and a bright lit side, like cel animation.
+const ramp2 = new DataTexture(new Uint8Array([170, 255]), 2, 1, RedFormat)
+for (const r of [ramp, ramp2]) {
+  r.minFilter = r.magFilter = NearestFilter
+  r.needsUpdate = true
+}
 // Colours above 1 are "HDR": with tone mapping off, the bloom pass makes them glow.
 const GLOW_TINT = new Color(2.6, 2.6, 2.6)
 
@@ -61,7 +65,7 @@ export function VoxelMesh({
         {look === 'real' ? (
           <primitive object={realMaterial} attach="material" />
         ) : (
-          <meshToonMaterial vertexColors gradientMap={ramp} />
+          <meshToonMaterial vertexColors gradientMap={look === 'anime' ? ramp2 : ramp} />
         )}
       </mesh>
       {geo.glow && (

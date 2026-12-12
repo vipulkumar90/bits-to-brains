@@ -4,7 +4,7 @@ import { LANGUAGES } from '../i18n'
 import { useSound, useStars } from '../game/progress'
 import { Sprite } from '../pixel/Sprite'
 import { bitsy } from '../pixel/sprites'
-import { PART_IDS, useStore, type PartId } from '../state/store'
+import { LOOKS, PART_IDS, useStore, type PartId } from '../state/store'
 import { ICONS } from './parts'
 
 const BITSY = { open: bitsy(false), blink: bitsy(true) }
@@ -40,6 +40,7 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
   const [sound, toggleSound] = useSound()
   const look = useStore((s) => s.look)
   const setLook = useStore((s) => s.setLook)
+  const next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]
   const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
   return (
     <header className="topbar">
@@ -64,8 +65,8 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
         </button>
         <button
           className="btn"
-          onClick={() => setLook(look === 'real' ? 'pixel' : 'real')}
-          aria-label={t('ui.lookSwitch', { to: t(`ui.look.${look === 'real' ? 'pixel' : 'real'}`) })}
+          onClick={() => setLook(next)}
+          aria-label={t('ui.lookSwitch', { to: t(`ui.look.${next}`) })}
         >
           {t('ui.style')}: {t(`ui.look.${look}`)}
         </button>

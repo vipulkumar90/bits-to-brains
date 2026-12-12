@@ -12,14 +12,15 @@ export interface Action {
   run: () => void
 }
 export type Quality = 'high' | 'med' | 'low'
-/** pixel = 8-bit toon voxels; real = the same models as polished PBR hardware. */
-export type Look = 'pixel' | 'real'
+/** pixel = 8-bit toon voxels; real = polished PBR hardware; anime = pastel cel-shading with ink lines. */
+export type Look = 'pixel' | 'real' | 'anime'
+export const LOOKS: Look[] = ['pixel', 'real', 'anime']
 export const LOOK_KEY = 'b2b-look'
 
 const savedLook = (): Look => {
   try {
     const q = new URLSearchParams(location.search).get('look') ?? localStorage.getItem(LOOK_KEY)
-    return q === 'real' ? 'real' : 'pixel'
+    return LOOKS.find((l) => l === q) ?? 'pixel'
   } catch {
     return 'pixel'
   }

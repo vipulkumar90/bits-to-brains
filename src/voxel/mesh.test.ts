@@ -24,4 +24,8 @@ describe('meshVoxels', () => {
     expect(Math.min(...reds)).toBeLessThan(Math.max(...reds))
     expect(m.surf.length / 2).toBe(m.positions.length / 3)
   })
+  it('anime look lifts dark colours (no black voxels)', () => {
+    const m = meshVoxels(new VoxelGrid().set(0, 0, 0, 'k'), 'anime').solid
+    expect(Math.min(...m.colors)).toBeGreaterThan(0.1)
+  })
 })

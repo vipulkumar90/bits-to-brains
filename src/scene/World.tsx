@@ -5,13 +5,16 @@ import { Selection } from '@react-three/postprocessing'
 import { Board } from './Board'
 import { CameraRig } from './CameraRig'
 import { Post } from './Post'
+import { AnimeSky } from './AnimeSky'
 import { GameStage } from '../games/GameStage'
 import { useStore } from '../state/store'
 
 /** The one pinned canvas. Everything 3D lives under here; HTML UI floats above it. */
 export function World({ dark, still }: { dark: boolean; still: boolean }) {
   const setQuality = useStore((s) => s.setQuality)
-  const real = useStore((s) => s.look === 'real')
+  const look = useStore((s) => s.look)
+  const real = look === 'real'
+  const anime = look === 'anime'
   const playing = useStore((s) => s.view !== 'board' && s.phase !== 'learn')
   // Pause rendering while the tab is hidden (r3f-sandbox rule): saves battery.
   useEffect(() => {
@@ -19,7 +22,7 @@ export function World({ dark, still }: { dark: boolean; still: boolean }) {
     document.addEventListener('visibilitychange', v)
     return () => document.removeEventListener('visibilitychange', v)
   }, [])
-  const bg = dark ? '#0b0f0e' : '#cfd8c0'
+  const bg = anime ? (dark ? '#5a2a86' : '#c9b6ff') : dark ? '#0b0f0e' : '#cfd8c0'
   return (
     <Canvas
       className="world"
@@ -35,7 +38,11 @@ export function World({ dark, still }: { dark: boolean; still: boolean }) {
       <PerformanceMonitor onDecline={() => setQuality('low')} onIncline={() => setQuality('high')} />
       <AdaptiveDpr pixelated />
       <hemisphereLight
-        args={[dark ? '#bfd8ff' : '#ffffff', dark ? '#1a2a22' : '#9aa58c', real ? 0.04 : dark ? 0.55 : 0.7]}
+        args={[
+          anime ? '#fff0fb' : dark ? '#bfd8ff' : '#ffffff',
+          anime ? '#b8a4ff' : dark ? '#1a2a22' : '#9aa58c',
+          real ? 0.04 : anime ? 1.05 : dark ? 0.55 : 0.7,
+        ]}
       />
       {real && (
         // A tiny studio built from light panels (no HDR download): soft top box, green accent strip, warm rim.
@@ -62,7 +69,7 @@ export function World({ dark, still }: { dark: boolean; still: boolean }) {
       )}
       <directionalLight
         position={[5, 9, 6]}
-        intensity={real ? (dark ? 3 : 3.2) : dark ? 0.8 : 0.95}
+        intensity={real ? (dark ? 3 : 3.2) : anime ? 1.5 : dark ? 0.8 : 0.95}
         castShadow
         shadow-mapSize={real ? [2048, 2048] : [1024, 1024]}
         shadow-radius={real ? 4 : 1}
@@ -73,7 +80,9 @@ export function World({ dark, still }: { dark: boolean; still: boolean }) {
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
       />
-      <pointLight position={[-4, 3, -3]} intensity={dark ? 8 : 0} color="#5df2a6" distance={9} />
+      {anime && <directionalLight position={[-6, 4, -7]} intensity={1.3} color="#8fe9ff" />}
+      {anime && <AnimeSky dark={dark} still={still} />}
+      <pointLight position={[-4, 3, -3]} intensity={dark && !anime ? 8 : 0} color="#5df2a6" distance={9} />
       <Suspense fallback={null}>
         <Selection>
           <group visible={!playing}>

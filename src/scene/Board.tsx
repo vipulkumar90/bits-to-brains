@@ -13,7 +13,9 @@ const TAU = Math.PI * 2
 export function Board({ still }: { still: boolean }) {
   const turn = useRef<Group>(null)
   const subs = useMemo(() => boardSubs(), [])
-  const real = useStore((s) => s.look === 'real')
+  const look = useStore((s) => s.look)
+  const real = look === 'real'
+  const smooth = look !== 'pixel'
   useFrame((_, dt) => {
     const g = turn.current
     if (!g) return
@@ -28,21 +30,25 @@ export function Board({ still }: { still: boolean }) {
   })
   return (
     <group ref={turn}>
-      {real && (
-        // Real look: the turntable is a smooth machined disc instead of stair-stepped voxels.
+      {smooth && (
+        // Real and anime looks: the turntable is a smooth machined disc instead of stair-stepped voxels.
         <group position={[0, -0.3, 0]}>
           <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
             <cylinderGeometry args={[4.65, 4.65, 0.3, 96]} />
-            <meshStandardMaterial color="#252c29" metalness={0.9} roughness={0.32} />
+            {real ? (
+              <meshStandardMaterial color="#252c29" metalness={0.9} roughness={0.32} />
+            ) : (
+              <meshToonMaterial color="#c9b6ff" />
+            )}
           </mesh>
           <mesh position={[0, 0.305, 0]} rotation-x={-Math.PI / 2}>
             <ringGeometry args={[4.0, 4.04, 128]} />
-            <meshBasicMaterial color="#5df2a6" toneMapped={false} />
+            <meshBasicMaterial color={real ? '#5df2a6' : '#ff7ac8'} toneMapped={false} />
           </mesh>
         </group>
       )}
       {subs.map((s) =>
-        real && s.id === 'disc' ? null : (
+        smooth && s.id === 'disc' ? null : (
           <VoxelMesh key={s.id} grid={s.grid} scale={S} position={[s.pos[0] * S, s.pos[1] * S, s.pos[2] * S]} />
         ),
       )}

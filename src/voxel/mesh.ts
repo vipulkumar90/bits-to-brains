@@ -1,5 +1,5 @@
 /** Turns a VoxelGrid into raw vertex arrays, emitting only faces that touch empty space (hidden faces are culled). */
-import { Color } from 'three'
+import { Color, SRGBColorSpace } from 'three'
 import type { VoxelGrid } from './grid'
 import { GLOW, VOXEL_COLORS } from './colors'
 
@@ -96,6 +96,13 @@ const SURF: Record<string, [number, number]> = {
   w: [0, 0.55],
 }
 const PLASTIC: [number, number] = [0.05, 0.5]
+/** Anime palette: lift and saturate every colour; blacks become dusty violet so nothing is a dead void. */
+const hsl = { h: 0, s: 0, l: 0 }
+function pastel(c: Color) {
+  c.getHSL(hsl, SRGBColorSpace) // sRGB, so lightness matches what the eye sees
+  if (hsl.l < 0.2) c.setHSL(0.72, 0.35, 0.3 + hsl.l, SRGBColorSpace)
+  else c.setHSL(hsl.h, Math.min(1, hsl.s * 0.8 + 0.04), 0.34 + hsl.l * 0.5, SRGBColorSpace)
+}
 const AO_MIN = 0.3 // darkest corner in the realistic look
 
 /** Classic voxel ambient occlusion for one face corner: 0 (tight crease) .. 3 (open). */
@@ -118,7 +125,7 @@ function cornerAo(grid: VoxelGrid, p: number[], n: number[], v: number[]) {
  * look 'pixel': flat baked shade per face (the toon material does the rest).
  * look 'real': neutral colours + per-corner ambient occlusion + a metal/rough pair per vertex for PBR.
  */
-export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' = 'pixel'): Meshed {
+export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' | 'anime' = 'pixel'): Meshed {
   const solid = empty()
   const glow = empty()
   let faces = 0
@@ -128,6 +135,7 @@ export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' = 'pixel'): M
     const isGlow = GLOW.has(c)
     const out = isGlow ? glow : solid
     colour.set(VOXEL_COLORS[c] ?? '#ff00ff') // magenta = unknown letter, easy to spot
+    if (look === 'anime' && !isGlow) pastel(colour)
     const [metal, rough] = SURF[c] ?? PLASTIC
     for (const f of FACES) {
       if (grid.get(x + f.n[0], y + f.n[1], z + f.n[2])) continue
@@ -138,7 +146,13 @@ export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' = 'pixel'): M
         out.normals.push(...f.n)
         const a = real && !isGlow ? cornerAo(grid, [x, y, z], f.n, v) : 3
         ao.push(a)
-        const s = isGlow ? 1 : real ? AO_MIN + (1 - AO_MIN) * (a / 3) : f.shade
+        const s = isGlow
+          ? 1
+          : real
+            ? AO_MIN + (1 - AO_MIN) * (a / 3)
+            : look === 'anime'
+              ? 0.55 + 0.45 * f.shade
+              : f.shade
         out.colors.push(colour.r * s, colour.g * s, colour.b * s)
         out.surf.push(metal, rough)
       }

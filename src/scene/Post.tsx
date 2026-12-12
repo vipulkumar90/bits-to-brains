@@ -1,4 +1,13 @@
-import { Bloom, EffectComposer, Outline, Pixelation, ToneMapping, Vignette } from '@react-three/postprocessing'
+import {
+  Bloom,
+  EffectComposer,
+  HueSaturation,
+  Outline,
+  Pixelation,
+  ToneMapping,
+  Vignette,
+} from '@react-three/postprocessing'
+import { InkEdges } from './InkEdges'
 import { ToneMappingMode } from 'postprocessing'
 import { useThree } from '@react-three/fiber'
 import { useStore } from '../state/store'
@@ -14,6 +23,24 @@ export function Post({ dark }: { dark: boolean }) {
   const dpr = useThree((s) => s.viewport.dpr)
   // About 4 CSS px per "big pixel" (3 on phones) whatever the device pixel ratio.
   const granularity = Math.max(2, Math.round((width < 520 ? 3 : 4) * dpr))
+  if (look === 'anime') {
+    // Cel look: pink hover glow, ink line art from the depth buffer, a dreamy wide bloom and a little extra colour.
+    return (
+      <EffectComposer key="anime" multisampling={quality === 'low' ? 0 : 4} enableNormalPass={false}>
+        <Outline blur edgeStrength={quality === 'low' ? 0 : 5} visibleEdgeColor={0xff5fb0} hiddenEdgeColor={0xff5fb0} />
+        <InkEdges ink={dark ? '#0d0620' : '#2a1448'} />
+        <Bloom
+          mipmapBlur
+          intensity={quality === 'low' ? 0 : 0.85}
+          luminanceThreshold={0.85}
+          luminanceSmoothing={0.3}
+          radius={0.9}
+        />
+        <HueSaturation saturation={0.06} />
+        <Vignette offset={0.35} darkness={dark ? 0.5 : 0.15} />
+      </EffectComposer>
+    )
+  }
   if (look === 'real') {
     // Sharp, modern look: real MSAA, filmic tone mapping, a gentle bloom on the LEDs, no pixelation.
     return (

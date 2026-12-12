@@ -30,7 +30,8 @@
     "lookSwitch": "{{to}}スタイルに切り替え",
     "look": {
       "pixel": "8ビット",
-      "real": "リアル"
+      "real": "リアル",
+      "anime": "アニメ"
     }
   },
   "parts": {
