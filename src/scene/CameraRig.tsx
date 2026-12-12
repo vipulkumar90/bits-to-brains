@@ -3,7 +3,8 @@ import { CameraControls } from '@react-three/drei'
 import type CameraControlsImpl from 'camera-controls'
 import { PARTS } from '../voxel/models/parts'
 import { S } from './Part'
-import { useStore } from '../state/store'
+import { useStore, type PartId } from '../state/store'
+import { gameCamera } from '../games/cams'
 
 const HOME = { pos: [0, 8.4, 7], look: [0, 0.2, 0] } as const
 
@@ -17,9 +18,11 @@ export function CameraRig({ still }: { still: boolean }) {
       const { view } = useStore.getState()
       const animate = !still
       const { phase } = useStore.getState()
-      if (view !== 'board' && phase !== 'learn') {
-        // Game stages are built around the origin: a fixed, slightly tilted front view.
-        void c.setLookAt(0, 6.2, 5.6, 0, 0, 0, animate)
+      const playing = view !== 'board' && phase !== 'learn'
+      c.maxDistance = playing ? 50 : 13
+      if (playing) {
+        const g = gameCamera(view as PartId, innerWidth / innerHeight)
+        void c.setLookAt(...g.pos, ...g.look, animate)
         void c.setFocalOffset(0, 0, 0, animate)
         return
       }
@@ -37,7 +40,12 @@ export function CameraRig({ still }: { still: boolean }) {
       void c.setFocalOffset(wide ? d * 0.32 : 0, wide ? 0 : -d * 0.3, 0, animate)
     }
     fly()
-    return useStore.subscribe((s, prev) => (s.view !== prev.view || s.phase !== prev.phase) && fly())
+    addEventListener('resize', fly)
+    const off = useStore.subscribe((s, prev) => (s.view !== prev.view || s.phase !== prev.phase) && fly())
+    return () => {
+      removeEventListener('resize', fly)
+      off()
+    }
   }, [still])
   return (
     <CameraControls

@@ -4,7 +4,7 @@ import { PART_IDS, useStore, type PartId } from '../state/store'
 /** HUD for play + win phases: goal, live status (screen-reader friendly), progress, help, and the result card. */
 export function GameHud() {
   const { t } = useTranslation()
-  const { view, phase, status } = useStore()
+  const { view, phase, status, action } = useStore()
   const { setPhase, select, restart, bumpAssist } = useStore.getState()
   if (view === 'board' || phase === 'learn') return null
   const id = view as PartId
@@ -26,6 +26,11 @@ export function GameHud() {
         <p className="status" role="status" aria-live="polite">
           {status.text}
         </p>
+        {phase === 'play' && action && (
+          <button className="btn primary" disabled={action.disabled} onClick={action.run}>
+            {action.label}
+          </button>
+        )}
         {phase === 'play' && (
           <div className="row">
             <button className="btn small" onClick={bumpAssist}>

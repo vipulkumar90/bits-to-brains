@@ -6,6 +6,11 @@ export type PartId = (typeof PART_IDS)[number]
 export type View = 'board' | PartId
 /** learn = the part is expanded and explained; play = its game runs; win = result card. */
 export type Phase = 'learn' | 'play' | 'win'
+export interface Action {
+  label: string
+  disabled?: boolean
+  run: () => void
+}
 export type Quality = 'high' | 'med' | 'low'
 
 export const isPartId = (s: string): s is PartId => (PART_IDS as readonly string[]).includes(s)
@@ -24,6 +29,9 @@ interface State {
   round: number
   /** One line + 0..1 progress the running game reports for the HUD (and screen readers). */
   status: { text: string; progress: number }
+  /** A game's current main button (hire, pull the plug, more painters), shown in the HUD so it works on phones. */
+  action: Action | null
+  setAction: (a: Action | null) => void
   select: (v: View) => void
   bumpAssist: () => void
   restart: () => void
@@ -43,11 +51,14 @@ export const useStore = create<State>((set) => ({
   assist: 0,
   round: 0,
   status: { text: '', progress: 0 },
-  select: (view) => set({ view, phase: 'learn', hovered: null }),
+  action: null,
+  setAction: (action) => set({ action }),
+  select: (view) => set({ view, phase: 'learn', hovered: null, action: null }),
   bumpAssist: () => set((s) => ({ assist: s.assist + 1 })),
-  restart: () => set((s) => ({ round: s.round + 1, phase: 'play', assist: 0, status: { text: '', progress: 0 } })),
+  restart: () =>
+    set((s) => ({ round: s.round + 1, phase: 'play', assist: 0, status: { text: '', progress: 0 }, action: null })),
   setStatus: (text, progress) => set({ status: { text, progress } }),
-  setPhase: (phase) => set({ phase }),
+  setPhase: (phase) => set({ phase, action: null }),
   hover: (hovered) => set({ hovered }),
   setQuality: (quality) => set({ quality }),
   touch: () => set({ lastInteract: performance.now() }),

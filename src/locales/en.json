@@ -204,6 +204,37 @@
     "cpu": {
       "status": "Served {{served}} of {{goal}}} · chefs {{chefs}}",
       "hire": "Hire a chef"
+    },
+    "ram": {
+      "watch": "Watch the lights…",
+      "repeat": "Your turn! {{at}} of {{n}}",
+      "ok": "You remembered it all! Now pull the plug.",
+      "gone": "Everything vanished. RAM forgets when the power goes off.",
+      "plug": "Pull the plug"
+    },
+    "network": {
+      "status": "{{n}} of {{total}} photo pieces delivered",
+      "lost": "That road is broken! The piece got lost. Try another road.",
+      "hint": "Tap a road"
+    },
+    "software": {
+      "status": "Apps run {{ran}} of {{goal}} · clashes {{clashes}}"
+    },
+    "storage": {
+      "status": "{{n}} of {{goal}} crates safely inside",
+      "full": "The cabinet is full! Now pull the plug.",
+      "off": "Power is off… and every crate is still there! Storage keeps things.",
+      "plug": "Pull the plug"
+    },
+    "gpu": {
+      "status": "{{done}} of {{total}} squares painted · {{n}} painters · {{s}}s",
+      "more": "More painters!"
+    },
+    "power": {
+      "status": "Marbles at the bulb {{n}} / {{goal}} · bridges {{b}} / {{gaps}}"
+    },
+    "fan": {
+      "status": "Cool for {{p}} / {{goal}} seconds · chip heat {{h}}%"
     }
   }
 }

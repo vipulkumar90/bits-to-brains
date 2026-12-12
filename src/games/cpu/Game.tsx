@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html } from '@react-three/drei'
 import type { Group } from 'three'
 import { useTranslation } from 'react-i18next'
 import { blip } from '../../game/progress'
@@ -19,7 +18,6 @@ export default function Game() {
   const tickets = useRef<(Group | null)[]>([])
   const chefs = useRef<(Group | null)[]>([])
   const shown = useRef('')
-  const hireBtn = useRef<HTMLButtonElement>(null)
   const done = useRef(false)
 
   const report = () => {
@@ -30,7 +28,7 @@ export default function Game() {
       useStore
         .getState()
         .setStatus(t('game.cpu.status', { served: c.served, goal: GOAL, chefs: c.chefs }), c.served / GOAL)
-      if (hireBtn.current) hireBtn.current.disabled = !canHire(c)
+      useStore.getState().setAction({ label: t('game.cpu.hire'), disabled: !canHire(c), run: () => act(hire) })
     }
   }
   const act = (f: (c: Chef) => Chef) => {
@@ -87,11 +85,6 @@ export default function Game() {
           <Block c="w" size={[0.9, 0.3, 0.9]} position={[0, 1.15, 0]} />
         </group>
       ))}
-      <Html position={[3.6, 1.1, -0.6]} center>
-        <button ref={hireBtn} className="btn primary scene-btn" onClick={() => act(hire)} disabled>
-          {t('game.cpu.hire')}
-        </button>
-      </Html>
     </group>
   )
 }

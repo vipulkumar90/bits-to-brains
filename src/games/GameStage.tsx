@@ -5,6 +5,13 @@ import { Confetti } from './Confetti'
 
 const GAMES: Partial<Record<PartId, LazyExoticComponent<ComponentType>>> = {
   cpu: lazy(() => import('./cpu/Game')),
+  ram: lazy(() => import('./ram/Game')),
+  network: lazy(() => import('./network/Game')),
+  storage: lazy(() => import('./storage/Game')),
+  gpu: lazy(() => import('./gpu/Game')),
+  power: lazy(() => import('./power/Game')),
+  fan: lazy(() => import('./fan/Game')),
+  software: lazy(() => import('./software/Game')),
 }
 
 /** Lives inside the Canvas while a game is on: the lazy game scene + confetti on win. Remounts on restart. */

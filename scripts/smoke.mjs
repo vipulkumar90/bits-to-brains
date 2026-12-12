@@ -18,7 +18,7 @@ for (const id of parts) {
   await p.goto(`http://localhost:4173/bits-to-brains/#${id}`)
   await p.waitForTimeout(800)
   await p.getByRole('button', { name: /^(★ )?(Play|あそぶ)$/ }).click()
-  for (let i = 0; i < 40 && !(await p.locator('.wincard').count()); i++) {
+  for (let i = 0; i < 70 && !(await p.locator('.wincard').count()); i++) {
     await p.getByRole('button', { name: /stuck|わからない/ }).click({ timeout: 1500 }).catch(() => {})
     await p.waitForTimeout(700)
   }

@@ -25,12 +25,12 @@ export function World({ dark, still }: { dark: boolean; still: boolean }) {
       dpr={[1, 1.5]}
       shadows
       flat
-      camera={{ position: [0, 8.4, 7], fov: 38, near: 0.1, far: 60 }}
+      camera={{ position: [0, 8.4, 7], fov: 38, near: 0.1, far: 120 }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       aria-label="3D motherboard"
     >
       <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, 14, 30]} />
+      <fog attach="fog" args={[bg, 30, 80]} />
       <PerformanceMonitor onDecline={() => setQuality('low')} onIncline={() => setQuality('high')} />
       <AdaptiveDpr pixelated />
       <hemisphereLight args={[dark ? '#bfd8ff' : '#ffffff', dark ? '#1a2a22' : '#9aa58c', dark ? 0.55 : 0.7]} />
