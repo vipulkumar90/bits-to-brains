@@ -25,6 +25,7 @@
   --c-v: #155a3a;
   --c-C: #c8783c;
   --c-p: #e868a0;
+  --sig: #5df2a6; /* signal colour for text on dark art panels (same in both themes) */
 }
 [data-theme='dark'] {
   --bg: #0b0f0e;
@@ -43,7 +44,7 @@
   --muted: #46543f;
   --accent: #0a6a3e;
   --on-accent: #eef3e4;
-  --off: #6f7f68;
+  --off: #66765f;
   color-scheme: light;
 }
 :root {

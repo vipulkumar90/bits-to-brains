@@ -67,11 +67,14 @@ export default function App() {
         <ol>
           {LEVELS.map((l, i) => (
             <li key={l.id}>
-              <NavLink to={`/${l.id}`} aria-label={t(`lvl.${l.id}.name`)}>
+              <NavLink
+                to={`/${l.id}`}
+                aria-label={t(`lvl.${l.id}.name`) + (stars.includes(l.id) ? `, ${t('ui.done')}` : '')}
+              >
                 <span className="tick" aria-hidden />
                 <span>
                   <span className="num">{String(i + 1).padStart(2, '0')}</span>{' '}
-                  {stars.includes(l.id) && <Sprite art={star(true)} scale={1} label="★" />}{' '}
+                  {stars.includes(l.id) && <Sprite art={star(true)} scale={1} />}{' '}
                   <span className="name">{t(`lvl.${l.id}.name`)}</span>
                 </span>
               </NavLink>

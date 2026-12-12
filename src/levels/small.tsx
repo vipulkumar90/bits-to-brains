@@ -32,17 +32,17 @@ export function BitWidget() {
           const x = 4 + k * 13
           return (
             <g key={i}>
-              <LabelG x={x + (10 - (String(2 ** i).length * 4 - 1)) / 2} y={2} s={String(2 ** i)} c="g" />
+              <LabelG x={x + Math.floor((10 - (String(2 ** i).length * 4 - 1)) / 2)} y={2} s={String(2 ** i)} c="g" />
               <SwitchG x={x} y={9} value={bits[i]} onChange={(v) => setBit(i, v)} label={`2^${i}`} />
               <LedG x={x + 2} y={26} on={bits[i] === 1} />
             </g>
           )
         })}
         <rect x={4} y={38} width={100} height={28} fill="var(--c-k)" stroke="var(--c-s)" strokeWidth={1} />
-        <text className="big" x={10} y={58} fill="var(--accent)">
+        <text className="big" x={10} y={58} fill="var(--sig)">
           {n}
         </text>
-        <text className="big" x={70} y={60} fill="var(--accent)" fontSize={16}>
+        <text className="big" x={70} y={60} fill="var(--sig)" fontSize={16}>
           {printable ? String.fromCharCode(n) : '·'}
         </text>
       </Scene>
@@ -199,15 +199,16 @@ export function GatesWidget() {
   const [a, setA] = useState<Bit>(0)
   const [b, setB] = useState<Bit>(0)
   const q = GATES[g](a, b)
-  let sx = 2
+  // x offset of each gate button: running total of the widths before it (no mutation during render)
+  const widths = GATE_NAMES.map((n) => n.length * 4 + 5)
+  const offsets = widths.map((_, i) => 2 + widths.slice(0, i).reduce((a, w) => a + w + 3, 0))
   return (
     <div>
       <Goal id="gates" solved={g === 'NAND' && q === 0} />
       <Scene w={108} h={88} label={t('lvl.gates.name')}>
-        {GATE_NAMES.map((n) => {
-          const w = n.length * 4 + 5
-          const x = sx
-          sx += w + 3
+        {GATE_NAMES.map((n, k) => {
+          const w = widths[k]
+          const x = offsets[k]
           return (
             <SvgButton key={n} x={x} y={2} w={w} h={11} label={n} pressed={g === n} onActivate={() => setG(n)}>
               <rect x={x} y={2} width={w} height={11} fill={g === n ? 'var(--accent)' : 'var(--c-k)'} />
@@ -374,7 +375,7 @@ export function MultiplierWidget() {
         })}
         <rect x={12} y={61} width={64} height={1} fill="var(--c-g)" />
         {lamps(m.value, 64, true)}
-        <text className="big" x={82} y={70} fill="var(--accent)">
+        <text className="big" x={82} y={70} fill="var(--sig)">
           {m.value}
         </text>
       </Scene>

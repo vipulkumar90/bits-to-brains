@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { SpriteG, useIntScale } from './Sprite'
+import { SpriteG } from './Sprite'
+import { useIntScale } from './useIntScale'
 import { led, labelArt, toggle } from './sprites'
 import type { Bit } from '../logic/gates'
 import { blip } from '../game/progress'
@@ -34,7 +35,9 @@ export function SvgButton({
   pressed,
   onActivate,
   children,
+  pad = 1,
 }: {
+  pad?: number
   x: number
   y: number
   w: number
@@ -52,16 +55,16 @@ export function SvgButton({
       aria-label={label}
       aria-pressed={pressed}
       onClick={onActivate}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onActivate())}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), !e.repeat && onActivate())}
     >
-      <rect x={x - 2} y={y - 2} width={w + 4} height={h + 4} fill="transparent" />
+      <rect x={x - pad} y={y - pad} width={w + pad * 2} height={h + pad * 2} fill="transparent" />
       {children}
       <rect
         className="halo"
-        x={x - 2}
-        y={y - 2}
-        width={w + 4}
-        height={h + 4}
+        x={x - pad}
+        y={y - pad}
+        width={w + pad * 2}
+        height={h + pad * 2}
         fill="none"
         stroke="var(--accent)"
         strokeWidth={1}
@@ -91,7 +94,7 @@ export function SwitchG({
       y={y}
       w={10}
       h={14}
-      label={`${label}: ${value}`}
+      label={label}
       pressed={value === 1}
       onActivate={() => (blip(value ? 330 : 660, 0.05), onChange(value ? 0 : 1))}
     >

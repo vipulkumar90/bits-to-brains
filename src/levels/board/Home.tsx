@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { SpriteG, useIntScale, artSize } from '../../pixel/Sprite'
+import { SpriteG } from '../../pixel/Sprite'
+import { useIntScale, artSize } from '../../pixel/useIntScale'
 import { Wire } from '../../pixel/Wire'
 import { useStars } from '../../game/progress'
 import { LEVELS } from '../registry'
@@ -129,7 +130,7 @@ export function Home() {
                 tabIndex={0}
                 aria-label={name}
                 onClick={() => go(`/${p.id}`)}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), go(`/${p.id}`))}
+                onKeyDown={(e) => e.key === 'Enter' && !e.repeat && go(`/${p.id}`)}
                 onMouseEnter={() => setHover(p.id)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(p.id)}
@@ -151,7 +152,7 @@ export function Home() {
           })}
         </svg>
       </div>
-      <p className="board-caption" aria-live="polite">
+      <p className="board-caption">
         {active ? (
           <>
             <b>{t(`lvl.${active.id}.name`)}</b> {t(`lvl.${active.id}.idea`)}

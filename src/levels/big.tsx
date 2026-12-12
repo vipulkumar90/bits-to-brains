@@ -8,6 +8,7 @@ import { Wire } from '../pixel/Wire'
 import { GPU_FRAMES, chip, plate, ssd } from '../pixel/sprites'
 import { DEMO_PROGRAM, initCpu, step, type CpuState, type Instr } from '../logic/cpu'
 import { fromBits, toBits, type Bit } from '../logic/gates'
+import { reducedMotion } from '../game/progress'
 
 /* ---------- Level 4: Memory + bus ---------- */
 export function BusWidget() {
@@ -63,6 +64,7 @@ export function BusWidget() {
             y={4 + i * 9}
             w={26}
             h={8}
+            pad={0}
             label={t('lvl.bus.cell', { n: i })}
             pressed={a === i}
             onActivate={() => pick(i)}
@@ -155,7 +157,7 @@ export function GpuWidget() {
         {grid(56, 64)}
       </Scene>
       <div className="row">
-        <button className="btn" onClick={() => setRunning(true)}>
+        <button className="btn" onClick={() => (reducedMotion() ? setTicks(64) : setRunning(true))}>
           {t('ui.run')}
         </button>
         <button
@@ -168,7 +170,7 @@ export function GpuWidget() {
           {t('ui.reset')}
         </button>
       </div>
-      <p className="readout" aria-live="polite">
+      <p className="readout">
         {t('lvl.gpu.cpu')}: {t('lvl.gpu.ticks', { n: rounds(4) })} · {t('lvl.gpu.gpu')}:{' '}
         {t('lvl.gpu.ticks', { n: rounds(64) })}
       </p>
@@ -185,6 +187,12 @@ const label = (i: Instr) =>
       : i.op === 'STORE'
         ? `ST${i.a} M${i.b}`
         : 'HALT'
+
+/** Reduced-motion path: run the whole demo program at once instead of animating it. */
+const runToHalt = (s: CpuState) => {
+  for (let i = 0; i < 100 && !s.halted; i++) s = step(s, DEMO_PROGRAM)
+  return s
+}
 
 export function CpuWidget() {
   const { t } = useTranslation()
@@ -270,7 +278,11 @@ export function CpuWidget() {
         <button className="btn" onClick={() => setS((c) => step(c, DEMO_PROGRAM))} disabled={s.halted}>
           {t('ui.step')}
         </button>
-        <button className="btn" aria-pressed={auto && !s.halted} onClick={() => setAuto((a) => !a)}>
+        <button
+          className="btn"
+          aria-pressed={auto && !s.halted}
+          onClick={() => (reducedMotion() ? setS((c) => runToHalt(c)) : setAuto((a) => !a))}
+        >
           {t('ui.run')}
         </button>
         <button

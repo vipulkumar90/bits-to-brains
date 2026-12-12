@@ -4,9 +4,11 @@ import { useSyncExternalStore } from 'react'
 const STARS_KEY = 'b2b-stars'
 const SOUND_KEY = 'b2b-sound'
 
-const load = <T>(key: string, fallback: T): T => {
+/** Reads a stored value; `ok` rejects the wrong shape (a hand-edited or corrupt entry must not crash the app). */
+const load = <T>(key: string, fallback: T, ok: (v: unknown) => boolean): T => {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback
+    const v: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return ok(v) ? (v as T) : fallback
   } catch {
     return fallback // storage blocked or corrupt: start fresh
   }
@@ -18,8 +20,8 @@ const save = (key: string, v: unknown) => {
     /* private mode: progress lasts for this visit only */
   }
 }
-const makeStore = <T>(key: string, init: T) => {
-  let value = load<T>(key, init)
+const makeStore = <T>(key: string, init: T, ok: (v: unknown) => boolean) => {
+  let value = load<T>(key, init, ok)
   const subs = new Set<() => void>()
   return {
     get: () => value,
@@ -36,7 +38,7 @@ const makeStore = <T>(key: string, init: T) => {
   }
 }
 
-const stars = makeStore<string[]>(STARS_KEY, [])
+const stars = makeStore<string[]>(STARS_KEY, [], (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'))
 export const useStars = stars.use
 /** Returns true the first time a level's star is earned. */
 export function awardStar(id: string) {
@@ -45,8 +47,11 @@ export function awardStar(id: string) {
   return true
 }
 
-const sound = makeStore<boolean>(SOUND_KEY, false) // off by default
+const sound = makeStore<boolean>(SOUND_KEY, false, (v) => typeof v === 'boolean') // off by default
 export const useSound = () => [sound.use(), () => sound.set(!sound.get())] as const
+
+/** True when the OS asks for less motion: animated timers should jump to their end state instead. */
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 let ctx: AudioContext | undefined
 /** 8-bit blip (square wave). Silent unless the player turned sound on; created lazily after a user gesture. */
@@ -54,6 +59,7 @@ export function blip(freq = 660, seconds = 0.07) {
   if (!sound.get()) return
   try {
     ctx ??= new AudioContext()
+    void ctx.resume() // iOS/Safari start suspended
     const o = ctx.createOscillator()
     const g = ctx.createGain()
     o.type = 'square'

@@ -38,7 +38,7 @@ await p
 if (!p.url().endsWith('#/cpu')) fail('hub CPU part did not open #/cpu')
 // Game: solving the adder goal (6 + 7) earns a persisted star; sound stays off by default.
 await p.goto(`${BASE}#/adder`)
-for (const n of ['A0', 'A1', 'A2', 'B1', 'B2']) await p.getByRole('button', { name: new RegExp(`^${n}:`) }).click()
+for (const n of ['A0', 'A1', 'A2', 'B1', 'B2']) await p.getByRole('button', { name: new RegExp(`^${n}$`) }).click()
 if (!(await p.locator('.readout', { hasText: '6 + 7 = 13' }).count())) fail('adder 6+7 should read 13')
 await p.waitForTimeout(200)
 if (!(await p.evaluate(() => localStorage.getItem('b2b-stars')))?.includes('adder')) fail('star not saved')
