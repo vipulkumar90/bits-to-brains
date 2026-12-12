@@ -1,16 +1,6 @@
 import type { ComponentType } from 'react'
-import {
-  AdderWidget,
-  BitWidget,
-  BusWidget,
-  CpuWidget,
-  GatesWidget,
-  GpuWidget,
-  MultiplierWidget,
-  MuxWidget,
-  OsWidget,
-  TransistorWidget,
-} from './widgets'
+import { BusWidget, CpuWidget, GpuWidget, OsWidget } from './widgets'
+import { AdderWidget, BitWidget, GatesWidget, MultiplierWidget, MuxWidget, TransistorWidget } from './small'
 
 export interface LevelDef {
   id: string

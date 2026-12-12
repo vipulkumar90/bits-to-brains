@@ -130,3 +130,58 @@ export function bulb(on: boolean) {
   }
   return toArt(g)
 }
+
+/** Tiny text as sprite art (3x5 font), cached because the same labels render on every update. */
+const labelCache = new Map<string, string[]>()
+export function labelArt(s: string, c = 'w') {
+  const key = s + c
+  let a = labelCache.get(key)
+  if (!a) {
+    const g = canvas(textWidth(s), 5)
+    text(g, 0, 0, s, c)
+    a = toArt(g)
+    labelCache.set(key, a)
+  }
+  return a
+}
+
+/** Battery: + terminal up. 8 wide, 14 tall. */
+export function battery() {
+  const g = canvas(8, 14)
+  rect(g, 0, 2, 8, 12, 'k')
+  rect(g, 1, 3, 6, 10, 'o')
+  rect(g, 2, 0, 4, 2, 'g')
+  text(g, 2, 6, '+', 'w')
+  return toArt(g)
+}
+
+/**
+ * Transistor as a switch: 14x14 box; channel runs left-right, gate pin on top (or bottom when flipped).
+ * ON = solid green channel; OFF = a visible gap, so you can SEE the current blocked.
+ */
+export function transistor(on: boolean, flip = false) {
+  const g = canvas(14, 14)
+  rect(g, 0, 3, 14, 8, 'k')
+  rect(g, 1, 4, 12, 6, 'd')
+  if (on) rect(g, 0, 6, 14, 2, 'G')
+  else {
+    rect(g, 0, 6, 5, 2, 'm')
+    rect(g, 9, 6, 5, 2, 'm')
+  }
+  const pinY = flip ? 11 : 0
+  rect(g, 6, pinY, 2, 3, on ? 'G' : 'g')
+  return toArt(g)
+}
+
+/** Multiplexer body: 20 wide, `h` tall, with a label. */
+export function muxBody(h: number, label: string) {
+  const w = 20
+  const g = canvas(w, h)
+  rect(g, 0, 0, w, h, 'k')
+  rect(g, 1, 1, w - 2, h - 2, 'd')
+  text(g, Math.floor((w - textWidth(label)) / 2), Math.floor((h - 5) / 2), label, 'w')
+  return toArt(g)
+}
+
+/** Selector marker: small bracket drawn around a chosen row. */
+export const pip = () => ['GG', 'GG']

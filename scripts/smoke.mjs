@@ -14,7 +14,7 @@ const fail = (msg) => {
 for (const id of IDS) {
   await p.goto(`${BASE}#/${id}`)
   await p.waitForSelector('h1')
-  if (!(await p.locator('.widget button, .widget input').count())) fail(`${id}: no interactive control`)
+  if (!(await p.locator('.widget button, .widget [role=button], .widget input').count())) fail(`${id}: no interactive control`)
 }
 // Language toggle persists across reload and sets <html lang>.
 await p.getByRole('button', { name: '日本語' }).click()
@@ -27,7 +27,7 @@ await p.reload()
 if ((await p.evaluate(() => document.documentElement.dataset.theme)) === before) fail('theme did not persist')
 // Widget behaves: adder 1+1 = 2.
 await p.goto(`${BASE}#/adder`)
-if (!(await p.locator('.readout.on', { hasText: '= 2' }).count())) fail('adder default 1+1 should read 2')
+if (!(await p.locator('.readout', { hasText: '= 2' }).count())) fail('adder default 1+1 should read 2')
 if (errors.length) fail(`console errors: ${errors.join(' | ')}`)
 await b.close()
 console.log(process.exitCode ? 'smoke FAILED' : 'smoke ok')
