@@ -26,6 +26,6 @@ describe('meshVoxels', () => {
   })
   it('anime look lifts dark colours (no black voxels)', () => {
     const m = meshVoxels(new VoxelGrid().set(0, 0, 0, 'k'), 'anime').solid
-    expect(Math.min(...m.colors)).toBeGreaterThan(0.1)
+    expect(Math.min(...m.colors)).toBeGreaterThan(0.03) // linear values; the unmodified near-black is ~0.008
   })
 })
