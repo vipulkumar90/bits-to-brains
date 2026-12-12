@@ -185,3 +185,12 @@ export function muxBody(h: number, label: string) {
 
 /** Selector marker: small bracket drawn around a chosen row. */
 export const pip = () => ['GG', 'GG']
+
+/** Plain labelled plate (apps, cards): outline, fill colour, 3x5 label centred. */
+export function plate(w: number, h: number, label: string, fill = 'd', edge = 'k', ink = 'w') {
+  const g = canvas(w, h)
+  rect(g, 0, 0, w, h, edge)
+  rect(g, 1, 1, w - 2, h - 2, fill)
+  text(g, Math.floor((w - textWidth(label)) / 2), Math.floor((h - 5) / 2), label, ink)
+  return toArt(g)
+}

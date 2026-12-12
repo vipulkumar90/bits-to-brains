@@ -12,6 +12,7 @@ body {
   margin: 0;
   color: var(--text);
   font: var(--step-0) / 1.5 var(--font-text);
+  font-variant-ligatures: none; /* after the font shorthand (it resets this); Pixelify Sans draws "fl" badly */
 }
 html[lang='ja'] {
   --font-text: 'DotGothic16', 'Pixelify Sans', system-ui, sans-serif;
@@ -396,4 +397,13 @@ svg text.big {
 }
 .scene {
   display: block;
+}
+
+@media (max-width: 899px) {
+  main {
+    padding: 12px;
+  }
+  .widget {
+    padding: 12px;
+  }
 }

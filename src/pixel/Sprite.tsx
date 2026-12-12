@@ -90,7 +90,12 @@ export function useIntScale(units: number, max = 8) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const fit = () => setScale(Math.max(2, Math.min(max, Math.floor(el.clientWidth / units))))
+    // Whole-number scale when there is room for >= 3x; on narrow phones use the exact fractional fit so controls stay big enough to tap.
+    const fit = () => {
+      const w = el.clientWidth
+      const whole = Math.floor(w / units)
+      setScale(whole >= 3 ? Math.min(max, whole) : Math.max(2, w / units))
+    }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
