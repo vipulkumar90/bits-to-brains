@@ -2,7 +2,7 @@
 
 Zoom from a whole computer down to a single 0 or 1. Ten interactive levels, English and Japanese, light and dark.
 
-![Adder level](docs/screenshot.png)
+![Bits to Brains demo](docs/demo.gif)
 
 **Live:** https://vipulkumar90.github.io/bits-to-brains/
 
