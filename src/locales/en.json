@@ -16,14 +16,17 @@
     "levelOf": "Level {{n}} of {{total}}",
     "levels": "Levels",
     "zoom": "Zoom",
-    "home": "Bits to Brains"
+    "home": "Bits to Brains",
+    "sound": "Sound",
+    "done": "Done!"
   },
   "home": {
     "title": "From a whole computer down to a single 0 or 1",
     "lead": "Ten steps, each one a smaller piece of the one before. Every step has something to touch. No background needed.",
     "start": "Start at the top",
     "hint": "Tap a part of the computer to zoom into it. The small chips at the bottom are what is inside the CPU.",
-    "strip": "Bottom row: inside the CPU, from circuits down to a bit"
+    "strip": "Bottom row: inside the CPU, from circuits down to a bit",
+    "stars": "Stars: {{n}} / {{total}}"
   },
   "lvl": {
     "os": {
@@ -46,7 +49,8 @@
         "game": "Graphics card, speakers",
         "notes": "Disk"
       },
-      "flow": "{{app}} asks the OS: \"{{ask}}\". The OS checks it is allowed, then uses: {{res}}. It hands the result back."
+      "flow": "{{app}} asks the OS: \"{{ask}}\". The OS checks it is allowed, then uses: {{res}}. It hands the result back.",
+      "goal": "Tap all three apps."
     },
     "cpu": {
       "name": "CPU",
@@ -61,7 +65,8 @@
       "regs": "Registers (tiny notepad)",
       "mem": "Memory",
       "prog": "Program: 5 + 3, save the answer",
-      "done": "Halted. Memory cell 0 holds 8."
+      "done": "Halted. Memory cell 0 holds 8.",
+      "goal": "Run the program until it halts with 8 in memory."
     },
     "gpu": {
       "name": "GPU",
@@ -70,7 +75,8 @@
       "tip": "Press Run to race them.",
       "cpu": "CPU: 4 workers",
       "gpu": "GPU: 64 workers",
-      "ticks": "{{n}} rounds"
+      "ticks": "{{n}} rounds",
+      "goal": "Press Run and watch the GPU finish first."
     },
     "bus": {
       "name": "Memory and bus",
@@ -81,7 +87,8 @@
       "data": "Data wires",
       "read": "Read",
       "write": "Write 1 more",
-      "cell": "Cell {{n}}"
+      "cell": "Cell {{n}}",
+      "goal": "Read cell 3. It holds 255, the biggest byte."
     },
     "mux": {
       "name": "Mux and decoder",
@@ -91,7 +98,8 @@
       "inputs": "Inputs",
       "sel": "Select",
       "out": "Output",
-      "dec": "Decoder lines"
+      "dec": "Decoder lines",
+      "goal": "Select input 2 and make the output 1."
     },
     "adder": {
       "name": "Adder",
@@ -102,7 +110,8 @@
       "b": "B",
       "carry": "carry",
       "sum": "sum",
-      "overflow": "Overflow: the answer does not fit in 4 bits."
+      "overflow": "Overflow: the answer does not fit in 4 bits.",
+      "goal": "Make 6 + 7."
     },
     "multiplier": {
       "name": "Multiplier",
@@ -112,7 +121,8 @@
       "x": "Multiplicand",
       "y": "Multiplier",
       "row": "bit {{i}} is {{b}}: add",
-      "total": "Total"
+      "total": "Total",
+      "goal": "Make 12 × 12."
     },
     "gates": {
       "name": "Logic gates",
@@ -123,7 +133,8 @@
       "truth": "Truth table",
       "in": "in",
       "out": "out",
-      "nand": "NAND alone can build every other gate, so chips are mostly NAND."
+      "nand": "NAND alone can build every other gate, so chips are mostly NAND.",
+      "goal": "Pick NAND and make it output 0."
     },
     "transistor": {
       "name": "Transistor",
@@ -137,7 +148,8 @@
       },
       "lamp": "Lamp",
       "gate": "Gate {{n}}",
-      "fact": "A modern chip holds billions of these, each only tens of nanometres wide."
+      "fact": "A modern chip holds billions of these, each only tens of nanometres wide.",
+      "goal": "Light the lamp with two in a row (AND)."
     },
     "bit": {
       "name": "Bit",
@@ -146,7 +158,8 @@
       "tip": "Flip the eight bits.",
       "value": "Number",
       "char": "As a letter (ASCII)",
-      "volts": "On the wire: about 0 V means 0, about 1 V means 1"
+      "volts": "On the wire: about 0 V means 0, about 1 V means 1",
+      "goal": "Make the letter H (72)."
     }
   }
 }

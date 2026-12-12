@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { SpriteG, useIntScale, artSize } from '../../pixel/Sprite'
 import { Wire } from '../../pixel/Wire'
+import { useStars } from '../../game/progress'
+import { LEVELS } from '../registry'
 import { GPU_FRAMES, MONITOR_FRAMES, chip, miniChip, ram, ssd } from '../../pixel/sprites'
 
 /** The motherboard is 108 x 76 art pixels. Every part below is clickable and opens its level. */
@@ -66,6 +68,7 @@ export function Home() {
   const { t } = useTranslation()
   const go = useNavigate()
   const [hover, setHover] = useState<string | null>(null)
+  const stars = useStars()
   const [ref, scale] = useIntScale(W, 8)
   const active = PARTS.find((p) => p.id === hover)
   const lit = (k: string) => (active ? active.wires.includes(k) : k === 'ram') // idle: only the memory bus pulses
@@ -158,6 +161,7 @@ export function Home() {
         )}
       </p>
       <p className="label">{t('home.strip')}</p>
+      <p className="readout">{t('home.stars', { n: stars.length, total: LEVELS.length })}</p>
     </div>
   )
 }

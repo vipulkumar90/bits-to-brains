@@ -1,6 +1,7 @@
 /** Levels 1-4 as pixel scenes: OS, CPU, GPU, memory + bus. Logic comes from src/logic. */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Goal } from '../game/Goal'
 import { LabelG, LedG, Scene, SvgButton, SwitchG } from '../pixel/Scene'
 import { SpriteG } from '../pixel/Sprite'
 import { Wire } from '../pixel/Wire'
@@ -21,6 +22,7 @@ export function BusWidget() {
   }
   return (
     <div>
+      <Goal id="bus" solved={bus === 255} />
       <Scene w={108} h={84} label={t('lvl.bus.name')}>
         <LabelG x={26} y={20} s="ADDR" c="g" />
         {addr.map((v, i) => (
@@ -139,6 +141,7 @@ export function GpuWidget() {
   const rounds = (w: number) => Math.min(ticks, Math.ceil(CELLS / w))
   return (
     <div>
+      <Goal id="gpu" solved={ticks >= 4} />
       <Scene w={108} h={82} label={t('lvl.gpu.name')}>
         <SpriteG art={GPU_FRAMES} dur={running ? 0.3 : 1.2} x={34} y={2} />
         {/* the workers: 4 big ones (CPU) and 64 tiny ones (GPU) */}
@@ -218,6 +221,7 @@ export function CpuWidget() {
   )
   return (
     <div>
+      <Goal id="cpu" solved={s.halted && s.mem[0] === 8} />
       <Scene w={108} h={78} label={t('lvl.cpu.name')}>
         {/* program memory: five instruction cards; the one the PC points at is lit */}
         {DEMO_PROGRAM.map((p, i) => (
@@ -296,10 +300,12 @@ const APPS: { id: App; tag: string; hw: string; fill: string }[] = [
 export function OsWidget() {
   const { t } = useTranslation()
   const [app, setApp] = useState<App>('browser')
+  const [seen, setSeen] = useState<App[]>(['browser']) // apps tapped so far (for the goal)
   const idx = APPS.findIndex((a) => a.id === app)
   const cur = APPS[idx]
   return (
     <div>
+      <Goal id="os" solved={seen.length === 3} />
       <Scene w={108} h={78} label={t('lvl.os.name')}>
         {APPS.map((a, i) => (
           <Wire
@@ -336,7 +342,7 @@ export function OsWidget() {
             h={13}
             label={t(`lvl.os.app.${a.id}`)}
             pressed={a.id === app}
-            onActivate={() => setApp(a.id)}
+            onActivate={() => (setApp(a.id), setSeen((s) => (s.includes(a.id) ? s : [...s, a.id])))}
           >
             <SpriteG art={plate(20, 13, a.tag, a.fill, a.id === app ? 'G' : 'k', 'k')} x={4} y={8 + i * 22} />
           </SvgButton>

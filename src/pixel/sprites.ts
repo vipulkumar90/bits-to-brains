@@ -194,3 +194,11 @@ export function plate(w: number, h: number, label: string, fill = 'd', edge = 'k
   text(g, Math.floor((w - textWidth(label)) / 2), Math.floor((h - 5) / 2), label, ink)
   return toArt(g)
 }
+
+/** Star (9 x 8): gold when earned, dim outline-fill when not. */
+export function star(on: boolean) {
+  const c = on ? 'y' : 'm'
+  return ['....c....', '...ccc...', 'ccccccccc', '.ccccccc.', '..ccccc..', '..ccccc..', '.ccc.ccc.', '.cc...cc.'].map(
+    (r) => r.replaceAll('c', c),
+  )
+}

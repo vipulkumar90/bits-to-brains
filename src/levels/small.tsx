@@ -1,6 +1,7 @@
 /** Levels 5-10 as pixel scenes. Everything clickable is a sprite inside the scene; logic comes from src/logic. */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Goal } from '../game/Goal'
 import { LabelG, LedG, Scene, SvgButton, SwitchG } from '../pixel/Scene'
 import { SpriteG } from '../pixel/Sprite'
 import { Wire } from '../pixel/Wire'
@@ -24,6 +25,7 @@ export function BitWidget() {
   const printable = n >= 32 && n < 127
   return (
     <div>
+      <Goal id="bit" solved={n === 72} />
       <Scene w={108} h={70} label={t('lvl.bit.name')}>
         {Array.from({ length: 8 }, (_, k) => {
           const i = 7 - k // bit index shown in column k (most significant on the left)
@@ -70,6 +72,7 @@ export function TransistorWidget() {
   ] // return wire to the battery
   return (
     <div>
+      <Goal id="transistor" solved={mode === 'series' && lit} />
       <div className="row">
         {(['single', 'series', 'parallel'] as const).map((m) => (
           <button key={m} className="btn" aria-pressed={mode === m} onClick={() => setMode(m)}>
@@ -199,6 +202,7 @@ export function GatesWidget() {
   let sx = 2
   return (
     <div>
+      <Goal id="gates" solved={g === 'NAND' && q === 0} />
       <Scene w={108} h={88} label={t('lvl.gates.name')}>
         {GATE_NAMES.map((n) => {
           const w = n.length * 4 + 5
@@ -269,6 +273,7 @@ export function AdderWidget() {
   const r = addNumbers(fromBits(a), fromBits(b), 4)
   return (
     <div>
+      <Goal id="adder" solved={fromBits(a) === 6 && fromBits(b) === 7} />
       <Scene w={108} h={66} label={t('lvl.adder.name')}>
         {/* column 0 = overflow lamp; columns 1..4 = bits 3..0, so numbers read left to right */}
         {[0, 1, 2, 3, 4].map((c) => {
@@ -349,6 +354,7 @@ export function MultiplierWidget() {
     Array.from({ length: 8 }, (_, j) => <LedG key={j} x={12 + j * 8} y={py} on={on && ((v >> (7 - j)) & 1) === 1} />)
   return (
     <div>
+      <Goal id="multiplier" solved={fromBits(x) === 12 && fromBits(y) === 12} />
       <Scene w={108} h={76} label={t('lvl.multiplier.name')}>
         {[3, 2, 1, 0].map((i, k) => (
           <SwitchG key={`x${i}`} x={2 + k * 11} y={2} value={x[i]} onChange={(v) => setX(i, v)} label={`X${i}`} />
@@ -388,6 +394,7 @@ export function MuxWidget() {
   const lines = decoder(sel)
   return (
     <div>
+      <Goal id="mux" solved={fromBits(sel) === 2 && inp[2] === 1 && out === 1} />
       <Scene w={108} h={96} label={t('lvl.mux.name')}>
         {inp.map((v, i) => (
           <g key={i}>

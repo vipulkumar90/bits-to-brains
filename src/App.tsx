@@ -2,6 +2,9 @@ import { NavLink, Navigate, Route, Routes, Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from './i18n'
 import { useTheme } from './theme/useTheme'
+import { useSound, useStars } from './game/progress'
+import { Sprite } from './pixel/Sprite'
+import { star } from './pixel/sprites'
 import { LEVELS } from './levels/registry'
 import { Home } from './levels/board/Home'
 
@@ -55,6 +58,8 @@ function LevelPage() {
 export default function App() {
   const { t, i18n } = useTranslation()
   const { theme, toggle } = useTheme()
+  const [sound, toggleSound] = useSound()
+  const stars = useStars()
   const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
   return (
     <div className="app">
@@ -66,6 +71,7 @@ export default function App() {
                 <span className="tick" aria-hidden />
                 <span>
                   <span className="num">{String(i + 1).padStart(2, '0')}</span>{' '}
+                  {stars.includes(l.id) && <Sprite art={star(true)} scale={1} label="★" />}{' '}
                   <span className="name">{t(`lvl.${l.id}.name`)}</span>
                 </span>
               </NavLink>
@@ -78,6 +84,9 @@ export default function App() {
       </nav>
       <main>
         <div className="topbar">
+          <button className="btn" aria-pressed={sound} onClick={toggleSound}>
+            {t('ui.sound')}
+          </button>
           <button className="btn" onClick={toggle}>
             {theme === 'dark' ? t('ui.light') : t('ui.dark')}
           </button>

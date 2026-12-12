@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { SpriteG, useIntScale } from './Sprite'
 import { led, labelArt, toggle } from './sprites'
 import type { Bit } from '../logic/gates'
+import { blip } from '../game/progress'
 
 /** A pixel scene: an <svg> sized to a whole-number multiple of its art pixels so nothing blurs. */
 export function Scene({ w, h, label, children }: { w: number; h: number; label: string; children: ReactNode }) {
@@ -92,7 +93,7 @@ export function SwitchG({
       h={14}
       label={`${label}: ${value}`}
       pressed={value === 1}
-      onActivate={() => onChange(value ? 0 : 1)}
+      onActivate={() => (blip(value ? 330 : 660, 0.05), onChange(value ? 0 : 1))}
     >
       <SpriteG art={value ? SW.on : SW.off} x={x} y={y} />
     </SvgButton>
