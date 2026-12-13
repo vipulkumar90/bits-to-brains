@@ -34,6 +34,11 @@ export function PartPanel({ still }: { still: boolean }) {
           <h1>{t(`parts.${id}.nick`)}</h1>
           <p className="tag">{t(`parts.${id}.tag`)}</p>
           <Bitsy text={t(`parts.${id}.ana`)} still={still} />
+          {id === 'cpu' && (
+            <button className="btn" onClick={() => useStore.getState().setLab(true)}>
+              🔬 {t('lab.open')}
+            </button>
+          )}
           <h2>{t('ui.didYouKnow')}</h2>
           <ul className="facts">
             {[0, 1, 2].map((i) => (

@@ -300,5 +300,40 @@
     "line": "I learned how a computer works!",
     "sub": "by playing tiny games with a 3D motherboard",
     "shareText": "I learned how a computer works with Bits to Brains!"
+  },
+  "lab": {
+    "title": "Inside the Brain",
+    "open": "Zoom into the chip",
+    "tab": {
+      "switch": "1 · Switch",
+      "gate": "2 · Gate",
+      "adder": "3 · Adder"
+    },
+    "out": "Out",
+    "switch": {
+      "how": "The tiniest part of a CPU is a transistor: a switch with no moving parts. A small voltage on its gate lets the big current through.",
+      "gate": "gate",
+      "flip": "Flip the gate",
+      "on": "Gate is 1: the switch is closed, current flows, the lamp is on.",
+      "off": "Gate is 0: the switch is open, nothing flows, the lamp is off.",
+      "fact": "A modern CPU packs billions of these switches, each smaller than a virus."
+    },
+    "gate": {
+      "pick": "Pick a gate",
+      "count": "A {{name}} gate is built from about {{n}} transistors.",
+      "how": {
+        "AND": "AND: the output is 1 only if A and B are both 1. Two switches in a row.",
+        "OR": "OR: the output is 1 if A or B (or both) is 1. Two switches side by side.",
+        "XOR": "XOR: the output is 1 only if A and B are different. The heart of adding.",
+        "NAND": "NAND: AND, then flipped. It is 0 only when both inputs are 1. Every other gate can be built from NANDs!",
+        "NOR": "NOR: OR, then flipped. It is 1 only when both inputs are 0."
+      }
+    },
+    "adder": {
+      "title": "4-bit adder",
+      "how": "Tap the bits to pick two numbers. Gates add each column and pass a carry (↰) to the left, just like adding by hand.",
+      "overflow": "overflow! 4 bits can only hold up to 15",
+      "count": "This {{w}}-bit adder is about {{n}} transistors. Your CPU's adders are bigger and faster."
+    }
   }
 }

@@ -10,6 +10,11 @@ A 3D, 8-bit voxel motherboard you can spin and poke. Click a part to open it up,
 ## Little surprises
 The board powers up on load, the LEDs, battery and ports answer when you poke them, and **Follow the data** sends a glowing packet from the Wi-Fi card through the SSD, RAM and CPU to the GPU. Sound effects are synthesised with ZzFX (no audio files) and stay off until you press Sound.
 
+## Rewards, Inside the Brain, share card
+- **Stars unlock things:** every star (one per game) unlocks a Bitsy hat or a board colour, alternating. The star counter in the top bar opens the collection.
+- **Inside the Brain:** on the CPU page, zoom into the chip: flip a transistor switch, play with AND/OR/XOR/NAND/NOR and a truth table, then add two 4-bit numbers with a ripple-carry adder.
+- **Share card:** the collection also draws a 1200x630 picture of your stars and Bitsy's hat to save, share or post.
+
 ## Three art styles
 The **Style** button in the top bar cycles the same models through the 8-bit pixel look, a sharp realistic look (PBR metal/plastic, ambient occlusion, soft shadows, anti-aliasing) and a just-for-fun anime look (pastel cel shading, ink edges, dreamy sky and sparkles).
 

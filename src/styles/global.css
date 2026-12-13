@@ -506,3 +506,93 @@ body:has(.nogl) {
   margin: 10px 0 0;
   font-weight: 700;
 }
+
+/* Inside the Brain lab */
+.labsvg {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin: 8px 0;
+}
+.bit {
+  width: 48px;
+  height: 48px;
+  font: 700 1.2rem var(--font-display);
+  background: var(--bg);
+  color: var(--off);
+  border: 3px solid var(--text);
+  cursor: pointer;
+}
+.bit[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.bit:disabled {
+  cursor: default;
+}
+.gaterow,
+.adder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.adder {
+  justify-content: center;
+  gap: 14px;
+}
+.adder .col {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.adder .col hr {
+  width: 100%;
+  border: 0;
+  border-top: 3px solid var(--text);
+  margin: 0;
+}
+.carry {
+  height: 1.2em;
+  color: var(--accent);
+  font-weight: 700;
+}
+.truth {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.truth th,
+.truth td {
+  border: 2px solid var(--text);
+  padding: 4px 14px;
+  text-align: center;
+}
+.truth .live {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Win shake */
+@media (prefers-reduced-motion: no-preference) {
+  .shake {
+    animation: shake 0.45s steps(8, end);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-6px, 3px);
+  }
+  40% {
+    transform: translate(5px, -4px);
+  }
+  60% {
+    transform: translate(-4px, -2px);
+  }
+  80% {
+    transform: translate(3px, 3px);
+  }
+}

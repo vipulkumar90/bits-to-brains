@@ -9,6 +9,7 @@ import { useTheme } from './theme/useTheme'
 import { PART_IDS, syncHash, useStore } from './state/store'
 import { sfx } from './game/sfx'
 import { Rewards } from './ui/Rewards'
+import { Lab } from './ui/Lab'
 
 /** Cheap check: can this browser make a WebGL2 context at all? */
 const hasWebGL = () => {
@@ -81,6 +82,7 @@ export default function App() {
         <Dock />
         <HoverTag />
         <Rewards />
+        <Lab />
       </div>
     </div>
   )
