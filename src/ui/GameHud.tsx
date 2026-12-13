@@ -33,10 +33,10 @@ export function GameHud() {
         )}
         {phase === 'play' && (
           <div className="row">
-            <button className="btn small" onClick={bumpAssist}>
+            <button className="btn small" data-explain="assist" onClick={bumpAssist}>
               {t('ui.assist')}
             </button>
-            <button className="btn small" onClick={() => setPhase('learn')}>
+            <button className="btn small" data-explain="back" onClick={() => setPhase('learn')}>
               {t('ui.back')}
             </button>
           </div>

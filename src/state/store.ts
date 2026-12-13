@@ -54,6 +54,10 @@ interface State {
   quip: string | null
   /** Say a translated line; it clears itself after ms (0 = stays until replaced). */
   say: (key: string, ms?: number) => void
+  /** Bitsy's pop-up explanation for the thing the player just tapped (key into `explain.*`; n re-triggers it). */
+  explain: { key: string; n: number } | null
+  explainThis: (key: string) => void
+  dismissExplain: () => void
   /** Rewards panel open? */
   rewardsOpen: boolean
   setRewardsOpen: (o: boolean) => void
@@ -87,6 +91,9 @@ export const useStore = create<State>((set) => ({
     set({ quip: i18n.t(key) })
     if (ms) quipTimer = setTimeout(() => set({ quip: null }), ms)
   },
+  explain: null,
+  explainThis: (key) => set((s) => ({ explain: { key, n: (s.explain?.n ?? 0) + 1 } })),
+  dismissExplain: () => set({ explain: null }),
   rewardsOpen: false,
   setRewardsOpen: (rewardsOpen) => set({ rewardsOpen }),
   unlock: null,

@@ -9,6 +9,7 @@ import { useTheme } from './theme/useTheme'
 import { PART_IDS, syncHash, useStore } from './state/store'
 import { sfx } from './game/sfx'
 import { Rewards } from './ui/Rewards'
+import { Pop } from './ui/Pop'
 import { Lab } from './ui/Lab'
 
 /** Cheap check: can this browser make a WebGL2 context at all? */
@@ -64,7 +65,11 @@ export default function App() {
         <TopBar dark={theme === 'dark'} toggleTheme={toggle} />
         {view === 'board' && (
           <div className="hintcard">
-            <Bitsy text={quip ?? t('ui.hint')} still={still} />
+            <Bitsy
+              text={quip ?? t('ui.hint')}
+              still={still}
+              onTap={() => useStore.getState().say(`bitsy.${Math.floor(Math.random() * 6)}`, 5000)}
+            />
             {!still && (
               <button
                 className={touring ? 'btn tourbtn' : 'btn primary tourbtn'}
@@ -82,6 +87,7 @@ export default function App() {
         <Dock />
         <HoverTag />
         <Rewards />
+        <Pop still={still} />
         <Lab />
       </div>
     </div>

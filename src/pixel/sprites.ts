@@ -209,49 +209,74 @@ const HAT_ROWS: Record<HatId, number> = { none: 0, party: 4, cap: 3, wizard: 6, 
 /** Draws a reward hat into rows 0..HAT_ROWS-1 of the canvas (the face sits just below it). */
 function hatArt(g: ReturnType<typeof canvas>, hat: HatId) {
   if (hat === 'party') {
-    rect(g, 5, 0, 2, 1, 'w') // pom-pom
-    rect(g, 4, 1, 4, 1, 'p')
-    rect(g, 3, 2, 6, 1, 'y')
-    rect(g, 2, 3, 8, 1, 'p')
+    rect(g, 6, 0, 2, 1, 'w') // pom-pom
+    rect(g, 5, 1, 4, 1, 'p')
+    rect(g, 4, 2, 6, 1, 'y')
+    rect(g, 3, 3, 8, 1, 'p')
   } else if (hat === 'cap') {
-    rect(g, 3, 0, 6, 1, 'b')
-    rect(g, 2, 1, 8, 1, 'b')
-    rect(g, 1, 2, 11, 1, 'b') // brim sticks out on the right
-    put(g, 5, 1, 'w')
+    rect(g, 4, 0, 6, 1, 'b')
+    rect(g, 3, 1, 8, 1, 'b')
+    rect(g, 2, 2, 11, 1, 'b') // brim sticks out on the right
+    put(g, 6, 1, 'w')
   } else if (hat === 'wizard') {
-    rect(g, 5, 0, 2, 2, 'b')
-    rect(g, 4, 2, 4, 2, 'b')
-    rect(g, 3, 4, 6, 1, 'b')
-    rect(g, 1, 5, 10, 1, 'b') // wide brim
-    put(g, 5, 2, 'y')
-    put(g, 6, 4, 'y')
+    rect(g, 6, 0, 2, 2, 'b')
+    rect(g, 5, 2, 4, 2, 'b')
+    rect(g, 4, 4, 6, 1, 'b')
+    rect(g, 2, 5, 10, 1, 'b') // wide brim
+    put(g, 6, 2, 'y')
+    put(g, 7, 4, 'y')
   } else if (hat === 'crown') {
-    for (const x of [2, 5, 6, 9]) put(g, x, 0, 'y')
-    rect(g, 2, 1, 8, 2, 'y')
-    put(g, 4, 2, 'r')
-    put(g, 7, 2, 'c')
+    for (const x of [3, 6, 7, 10]) put(g, x, 0, 'y')
+    rect(g, 3, 1, 8, 2, 'y')
+    put(g, 5, 2, 'r')
+    put(g, 8, 2, 'c')
   }
 }
 
-/** Bitsy, the mascot: a green cube with eyes (12 wide). `blink` closes the eyes; a hat adds rows on top. */
-export function bitsy(blink = false, hat: HatId = 'none') {
+/**
+ * Bitsy, the mascot: a little green chip with gold pins, rosy cheeks and big eyes (14 wide).
+ * `blink` closes the eyes, `talk` opens the mouth, a hat adds rows on top.
+ */
+export function bitsy(blink = false, hat: HatId = 'none', talk = false) {
   const o = HAT_ROWS[hat]
-  const g = canvas(12, 12 + o)
+  const g = canvas(14, 14 + o)
   hatArt(g, hat)
-  rect(g, 0, o, 12, 12, 'k')
-  rect(g, 1, o + 1, 10, 10, 'G')
-  rect(g, 1, o + 1, 10, 1, 'w') // light edge on top
-  if (blink) {
-    rect(g, 3, o + 5, 2, 1, 'k')
-    rect(g, 7, o + 5, 2, 1, 'k')
-  } else {
-    rect(g, 3, o + 4, 2, 3, 'k')
-    rect(g, 7, o + 4, 2, 3, 'k')
-    put(g, 3, o + 4, 'w')
-    put(g, 7, o + 4, 'w')
+  rect(g, 1, o, 12, 12, 'k') // outline
+  for (const [x, y] of [
+    [1, 0],
+    [12, 0],
+    [1, 11],
+    [12, 11],
+  ])
+    put(g, x, o + y, '.') // rounded corners
+  rect(g, 2, o + 1, 10, 10, 'G')
+  rect(g, 3, o + 1, 5, 1, 'w') // light edge on top
+  put(g, 2, o + 2, 'w')
+  for (const y of [3, 6, 9]) {
+    put(g, 0, o + y, 'y') // gold pins on both sides, like a real chip
+    put(g, 13, o + y, 'y')
   }
-  rect(g, 4, o + 8, 4, 1, 'k') // smile
-  put(g, 3, o + 7, 'k')
-  put(g, 8, o + 7, 'k')
+  rect(g, 3, o + 12, 2, 2, 'y') // feet
+  rect(g, 9, o + 12, 2, 2, 'y')
+  if (blink) {
+    rect(g, 4, o + 6, 2, 1, 'k')
+    rect(g, 8, o + 6, 2, 1, 'k')
+  } else {
+    rect(g, 4, o + 4, 2, 3, 'k')
+    rect(g, 8, o + 4, 2, 3, 'k')
+    put(g, 4, o + 4, 'w') // eye sparkle
+    put(g, 8, o + 4, 'w')
+  }
+  put(g, 3, o + 8, 'p') // cheeks
+  put(g, 10, o + 8, 'p')
+  if (talk) {
+    rect(g, 6, o + 8, 2, 2, 'k')
+    put(g, 6, o + 9, 'r')
+    put(g, 7, o + 9, 'r')
+  } else {
+    rect(g, 5, o + 9, 4, 1, 'k') // smile
+    put(g, 4, o + 8, 'k')
+    put(g, 9, o + 8, 'k')
+  }
   return toArt(g)
 }

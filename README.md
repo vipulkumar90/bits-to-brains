@@ -15,6 +15,8 @@ The board powers up on load, the LEDs, battery and ports answer when you poke th
 - **Inside the Brain:** on the CPU page, zoom into the chip: flip a transistor switch, play with AND/OR/XOR/NAND/NOR and a truth table, then add two 4-bit numbers with a ripple-carry adder.
 - **Share card:** the collection also draws a 1200x630 picture of your stars and Bitsy's hat to save, share or post.
 
+- **Bitsy explains things:** tap a button in the top bar (or in a game) and Bitsy pops up to explain it. Tap Bitsy himself for a surprise.
+
 ## Three art styles
 The **Style** button in the top bar cycles the same models through the 8-bit pixel look, a sharp realistic look (PBR metal/plastic, ambient occlusion, soft shadows, anti-aliasing) and a just-for-fun anime look (pastel cel shading, ink edges, dreamy sky and sparkles).
 

@@ -596,3 +596,64 @@ body:has(.nogl) {
     transform: translate(3px, 3px);
   }
 }
+
+/* Bitsy pop-up explainer + tappable Bitsy */
+.bitsy-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+.bitsy-btn:active .bitsy-face {
+  transform: translateY(3px) scale(1.05, 0.9);
+}
+.pop {
+  position: fixed;
+  left: 12px;
+  top: 84px;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: min(420px, calc(100vw - 24px));
+  pointer-events: auto;
+}
+.pop .bubble {
+  min-height: 0;
+}
+.pop .x {
+  position: absolute;
+  right: -6px;
+  top: -10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: popin 0.32s steps(6, end);
+  }
+  .bitsy-face {
+    transition: transform 0.08s steps(2, end);
+  }
+}
+@keyframes popin {
+  0% {
+    transform: translateY(18px) scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-6px) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.pop .bubble {
+  padding-right: 30px;
+}
+@media (max-width: 700px) {
+  .pop {
+    top: auto;
+    bottom: 96px; /* phones: sit above the dock so the tapped top-bar button stays visible */
+  }
+}

@@ -11,13 +11,16 @@ import { ICONS } from './parts'
 /** Bitsy's two frames, wearing whatever hat the player equipped. */
 function useBitsy() {
   const { hat } = useEquip()
-  return useMemo(() => ({ open: bitsy(false, hat), blink: bitsy(true, hat) }), [hat])
+  return useMemo(() => ({ open: bitsy(false, hat), blink: bitsy(true, hat), talk: bitsy(false, hat, true) }), [hat])
 }
 
 /** Bitsy with a speech bubble. The text types out in steps (8-bit style); under reduced motion it just appears. */
-export function Bitsy({ text, still }: { text: string; still: boolean }) {
+export function Bitsy({ text, still, onTap }: { text: string; still: boolean; onTap?: () => void }) {
   const BITSY = useBitsy()
+  const { t } = useTranslation()
   const [n, setN] = useState(0)
+  const typing = !still && n < text.length
+  const face = typing && (n >> 2) % 2 ? BITSY.talk : BITSY.open // the mouth flaps while he types
   useEffect(() => {
     if (still) return
     // Progress comes from the clock, not a tick count, so a starved timer still catches up in one step.
@@ -31,7 +34,13 @@ export function Bitsy({ text, still }: { text: string; still: boolean }) {
   }, [text, still])
   return (
     <div className="bitsy">
-      <Sprite art={BITSY.open} scale={4} className="bitsy-face" />
+      {onTap ? (
+        <button className="bitsy-btn" onClick={onTap} aria-label={t('bitsy.tap')}>
+          <Sprite art={face} scale={4} className="bitsy-face" />
+        </button>
+      ) : (
+        <Sprite art={face} scale={4} className="bitsy-face" />
+      )}
       <p className="bubble" aria-live="polite">
         <span className="sr-only">{text}</span>
         <span aria-hidden>{still ? text : text.slice(0, n)}</span>
@@ -53,7 +62,12 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
   const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
   return (
     <header className="topbar">
-      <button className="wordmark" onClick={() => useStore.getState().select('board')} aria-label={t('meta.title')}>
+      <button
+        className="wordmark"
+        data-explain="home"
+        onClick={() => useStore.getState().select('board')}
+        aria-label={t('meta.title')}
+      >
         <Sprite art={BITSY.open} scale={3} />
         <span>{t('meta.title')}</span>
       </button>
@@ -62,6 +76,7 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
           <button
             key={l.code}
             className="btn"
+            data-explain="lang"
             aria-pressed={lang === l.code}
             lang={l.code}
             onClick={() => void i18n.changeLanguage(l.code)}
@@ -69,14 +84,15 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
             {l.label}
           </button>
         ))}
-        <button className="btn" onClick={toggleTheme}>
+        <button className="btn" data-explain="theme" onClick={toggleTheme}>
           {dark ? t('ui.light') : t('ui.dark')}
         </button>
-        <button className="btn" onClick={() => setRewardsOpen(true)}>
+        <button className="btn" data-explain="rewards" onClick={() => setRewardsOpen(true)}>
           ★ {stars.length}/{PART_IDS.length}
         </button>
         <button
           className="btn"
+          data-explain="style"
           onClick={() => setLook(next)}
           aria-label={t('ui.lookSwitch', { to: t(`ui.look.${next}`) })}
         >
@@ -86,6 +102,7 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
           className="btn"
           aria-pressed={sound}
           data-sound-toggle
+          data-explain="sound"
           onClick={() => {
             toggleSound()
             if (!sound) sfx.chime() // turning sound on plays the power-up chime

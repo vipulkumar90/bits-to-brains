@@ -335,5 +335,25 @@
       "overflow": "overflow! 4 bits can only hold up to 15",
       "count": "This {{w}}-bit adder is about {{n}} transistors. Your CPU's adders are bigger and faster."
     }
+  },
+  "explain": {
+    "home": "That's the home button. It takes you back to the whole motherboard.",
+    "lang": "Switches the words between English and Japanese. Same game, new language!",
+    "theme": "Night mode is easy on the eyes in the dark. Day mode looks like an old Game Boy screen.",
+    "rewards": "Your stars live here. Win games to unlock hats for me and new colours for the board!",
+    "style": "Same board, new look: pixel, realistic or anime. Try them all!",
+    "sound": "All the sounds are made on the spot by your browser, no audio files. Tap to turn them on or off.",
+    "assist": "Stuck? I nudge the game forward for you. No shame, I use it too.",
+    "back": "Goes back one step. You keep your stars."
+  },
+  "bitsy": {
+    "tap": "Tap Bitsy",
+    "close": "Close",
+    "0": "Hi! I'm Bitsy, a tiny chip who lives on this board.",
+    "1": "Hee hee, that tickles! My pins are very sensitive.",
+    "2": "Tap any button and I'll pop up to explain it. I love talking.",
+    "3": "Everything on this board is made of switches. Even me. Probably.",
+    "4": "Psst: try the Follow the data button. The cables get fancy.",
+    "5": "I'm a chip, not a potato chip. Please do not eat me."
   }
 }

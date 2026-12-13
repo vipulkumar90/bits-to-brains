@@ -85,7 +85,7 @@ export async function drawCard(canvas: HTMLCanvasElement, info: CardInfo) {
   // Bitsy, wearing the equipped hat, in the top-right corner
   const art = bitsy(false, info.hat)
   const px = 14
-  sprite(ctx, art, CARD_W - 60 - 12 * px, 120 - art.length * px + 130, px, tint)
+  sprite(ctx, art, CARD_W - 60 - art[0].length * px, 120 - art.length * px + 130, px, tint)
 
   // One tile per part: lit if its star is earned
   const tile = 124
