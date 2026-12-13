@@ -1,3 +1,4 @@
+import type { HatId } from '../game/rewards'
 /** All sprite art, composed in code from draw.ts helpers. Letters map to PALETTE colours. */
 import { canvas, outline, put, rect, stamp, text, textWidth, toArt } from './draw'
 
@@ -203,23 +204,54 @@ export function star(on: boolean) {
   )
 }
 
-/** Bitsy, the mascot: a green cube with eyes (12 x 12). `blink` closes the eyes. */
-export function bitsy(blink = false) {
-  const g = canvas(12, 12)
-  rect(g, 0, 0, 12, 12, 'k')
-  rect(g, 1, 1, 10, 10, 'G')
-  rect(g, 1, 1, 10, 1, 'w') // light edge on top
-  if (blink) {
-    rect(g, 3, 5, 2, 1, 'k')
-    rect(g, 7, 5, 2, 1, 'k')
-  } else {
-    rect(g, 3, 4, 2, 3, 'k')
-    rect(g, 7, 4, 2, 3, 'k')
-    put(g, 3, 4, 'w')
-    put(g, 7, 4, 'w')
+const HAT_ROWS: Record<HatId, number> = { none: 0, party: 4, cap: 3, wizard: 6, crown: 3 }
+
+/** Draws a reward hat into rows 0..HAT_ROWS-1 of the canvas (the face sits just below it). */
+function hatArt(g: ReturnType<typeof canvas>, hat: HatId) {
+  if (hat === 'party') {
+    rect(g, 5, 0, 2, 1, 'w') // pom-pom
+    rect(g, 4, 1, 4, 1, 'p')
+    rect(g, 3, 2, 6, 1, 'y')
+    rect(g, 2, 3, 8, 1, 'p')
+  } else if (hat === 'cap') {
+    rect(g, 3, 0, 6, 1, 'b')
+    rect(g, 2, 1, 8, 1, 'b')
+    rect(g, 1, 2, 11, 1, 'b') // brim sticks out on the right
+    put(g, 5, 1, 'w')
+  } else if (hat === 'wizard') {
+    rect(g, 5, 0, 2, 2, 'b')
+    rect(g, 4, 2, 4, 2, 'b')
+    rect(g, 3, 4, 6, 1, 'b')
+    rect(g, 1, 5, 10, 1, 'b') // wide brim
+    put(g, 5, 2, 'y')
+    put(g, 6, 4, 'y')
+  } else if (hat === 'crown') {
+    for (const x of [2, 5, 6, 9]) put(g, x, 0, 'y')
+    rect(g, 2, 1, 8, 2, 'y')
+    put(g, 4, 2, 'r')
+    put(g, 7, 2, 'c')
   }
-  rect(g, 4, 8, 4, 1, 'k') // smile
-  put(g, 3, 7, 'k')
-  put(g, 8, 7, 'k')
+}
+
+/** Bitsy, the mascot: a green cube with eyes (12 wide). `blink` closes the eyes; a hat adds rows on top. */
+export function bitsy(blink = false, hat: HatId = 'none') {
+  const o = HAT_ROWS[hat]
+  const g = canvas(12, 12 + o)
+  hatArt(g, hat)
+  rect(g, 0, o, 12, 12, 'k')
+  rect(g, 1, o + 1, 10, 10, 'G')
+  rect(g, 1, o + 1, 10, 1, 'w') // light edge on top
+  if (blink) {
+    rect(g, 3, o + 5, 2, 1, 'k')
+    rect(g, 7, o + 5, 2, 1, 'k')
+  } else {
+    rect(g, 3, o + 4, 2, 3, 'k')
+    rect(g, 7, o + 4, 2, 3, 'k')
+    put(g, 3, o + 4, 'w')
+    put(g, 7, o + 4, 'w')
+  }
+  rect(g, 4, o + 8, 4, 1, 'k') // smile
+  put(g, 3, o + 7, 'k')
+  put(g, 8, o + 7, 'k')
   return toArt(g)
 }

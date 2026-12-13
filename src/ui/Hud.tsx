@@ -1,17 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
-import { useSound, useStars } from '../game/progress'
+import { useEquip, useSound, useStars } from '../game/progress'
 import { sfx } from '../game/sfx'
 import { Sprite } from '../pixel/Sprite'
 import { bitsy } from '../pixel/sprites'
 import { LOOKS, PART_IDS, useStore, type PartId } from '../state/store'
 import { ICONS } from './parts'
 
-const BITSY = { open: bitsy(false), blink: bitsy(true) }
+/** Bitsy's two frames, wearing whatever hat the player equipped. */
+function useBitsy() {
+  const { hat } = useEquip()
+  return useMemo(() => ({ open: bitsy(false, hat), blink: bitsy(true, hat) }), [hat])
+}
 
 /** Bitsy with a speech bubble. The text types out in steps (8-bit style); under reduced motion it just appears. */
 export function Bitsy({ text, still }: { text: string; still: boolean }) {
+  const BITSY = useBitsy()
   const [n, setN] = useState(0)
   useEffect(() => {
     if (still) return
@@ -39,6 +44,9 @@ export function Bitsy({ text, still }: { text: string; still: boolean }) {
 export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => void }) {
   const { t, i18n } = useTranslation()
   const [sound, toggleSound] = useSound()
+  const BITSY = useBitsy()
+  const stars = useStars()
+  const setRewardsOpen = useStore((s) => s.setRewardsOpen)
   const look = useStore((s) => s.look)
   const setLook = useStore((s) => s.setLook)
   const next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]
@@ -63,6 +71,9 @@ export function TopBar({ dark, toggleTheme }: { dark: boolean; toggleTheme: () =
         ))}
         <button className="btn" onClick={toggleTheme}>
           {dark ? t('ui.light') : t('ui.dark')}
+        </button>
+        <button className="btn" onClick={() => setRewardsOpen(true)}>
+          ★ {stars.length}/{PART_IDS.length}
         </button>
         <button
           className="btn"

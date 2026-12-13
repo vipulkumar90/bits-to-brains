@@ -28,4 +28,10 @@ describe('meshVoxels', () => {
     const m = meshVoxels(new VoxelGrid().set(0, 0, 0, 'k'), 'anime').solid
     expect(Math.min(...m.colors)).toBeGreaterThan(0.03) // linear values; the unmodified near-black is ~0.008
   })
+  it('tint overrides a letter colour', () => {
+    const a = meshVoxels(new VoxelGrid().set(0, 0, 0, 'B'), 'pixel').solid.colors
+    const b = meshVoxels(new VoxelGrid().set(0, 0, 0, 'B'), 'pixel', { B: '#ff0000' }).solid.colors
+    expect(b[0]).toBeGreaterThan(a[0])
+    expect(b[1]).toBeLessThan(a[1])
+  })
 })

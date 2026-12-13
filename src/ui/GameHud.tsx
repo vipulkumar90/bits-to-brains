@@ -4,7 +4,7 @@ import { PART_IDS, useStore, type PartId } from '../state/store'
 /** HUD for play + win phases: goal, live status (screen-reader friendly), progress, help, and the result card. */
 export function GameHud() {
   const { t } = useTranslation()
-  const { view, phase, status, action } = useStore()
+  const { view, phase, status, action, unlock } = useStore()
   const { setPhase, select, restart, bumpAssist } = useStore.getState()
   if (view === 'board' || phase === 'learn') return null
   const id = view as PartId
@@ -48,6 +48,14 @@ export function GameHud() {
           <h2>{t(`parts.${id}.game.title`)}</h2>
           <p className="kicker">{t('ui.inReal')}</p>
           <p>{t(`parts.${id}.game.win`)}</p>
+          {unlock && (
+            <p className="unlock" role="status">
+              🎁 {t('rewards.new', { name: t(`rewards.${unlock.kind}.${unlock.value}`) })}{' '}
+              <button className="btn small" onClick={() => useStore.getState().setRewardsOpen(true)}>
+                {t('rewards.see')}
+              </button>
+            </p>
+          )}
           <div className="row">
             <button className="btn" onClick={restart}>
               {t('ui.again')}

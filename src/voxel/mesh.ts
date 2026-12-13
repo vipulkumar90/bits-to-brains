@@ -125,7 +125,11 @@ function cornerAo(grid: VoxelGrid, p: number[], n: number[], v: number[]) {
  * look 'pixel': flat baked shade per face (the toon material does the rest).
  * look 'real': neutral colours + per-corner ambient occlusion + a metal/rough pair per vertex for PBR.
  */
-export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' | 'anime' = 'pixel'): Meshed {
+export function meshVoxels(
+  grid: VoxelGrid,
+  look: 'pixel' | 'real' | 'anime' = 'pixel',
+  tint?: Record<string, string>, // optional per-letter colour overrides (board colour rewards)
+): Meshed {
   const solid = empty()
   const glow = empty()
   let faces = 0
@@ -134,7 +138,7 @@ export function meshVoxels(grid: VoxelGrid, look: 'pixel' | 'real' | 'anime' = '
     const [x, y, z] = key.split(',').map(Number)
     const isGlow = GLOW.has(c)
     const out = isGlow ? glow : solid
-    colour.set(VOXEL_COLORS[c] ?? '#ff00ff') // magenta = unknown letter, easy to spot
+    colour.set(tint?.[c] ?? VOXEL_COLORS[c] ?? '#ff00ff') // magenta = unknown letter, easy to spot
     if (look === 'anime' && !isGlow) pastel(colour)
     const [metal, rough] = SURF[c] ?? PLASTIC
     for (const f of FACES) {

@@ -1,6 +1,7 @@
 /** Single app state. 3D code reads it with useStore.getState() inside useFrame (never React state in the render loop). */
 import { create } from 'zustand'
 import i18n from '../i18n'
+import type { Reward } from '../game/rewards'
 
 export const PART_IDS = ['cpu', 'ram', 'storage', 'gpu', 'power', 'fan', 'network', 'software'] as const
 export type PartId = (typeof PART_IDS)[number]
@@ -53,6 +54,14 @@ interface State {
   quip: string | null
   /** Say a translated line; it clears itself after ms (0 = stays until replaced). */
   say: (key: string, ms?: number) => void
+  /** Rewards panel open? */
+  rewardsOpen: boolean
+  setRewardsOpen: (o: boolean) => void
+  /** The reward just earned by the star from the game that was just won (shown on the result card). */
+  unlock: Reward | null
+  /** "Inside the Brain" lab open (only on the CPU view). */
+  lab: boolean
+  setLab: (o: boolean) => void
   /** Data tour: -1 = off, otherwise the index of the current stop. */
   tour: number
   tourT0: number
@@ -78,6 +87,11 @@ export const useStore = create<State>((set) => ({
     set({ quip: i18n.t(key) })
     if (ms) quipTimer = setTimeout(() => set({ quip: null }), ms)
   },
+  rewardsOpen: false,
+  setRewardsOpen: (rewardsOpen) => set({ rewardsOpen }),
+  unlock: null,
+  lab: false,
+  setLab: (lab) => set({ lab }),
   tour: -1,
   tourT0: 0,
   startTour: () => {
@@ -108,10 +122,18 @@ export const useStore = create<State>((set) => ({
   status: { text: '', progress: 0 },
   action: null,
   setAction: (action) => set({ action }),
-  select: (view) => set({ view, phase: 'learn', hovered: null, action: null, tour: -1, quip: null }),
+  select: (view) =>
+    set({ view, phase: 'learn', hovered: null, action: null, tour: -1, quip: null, unlock: null, lab: false }),
   bumpAssist: () => set((s) => ({ assist: s.assist + 1 })),
   restart: () =>
-    set((s) => ({ round: s.round + 1, phase: 'play', assist: 0, status: { text: '', progress: 0 }, action: null })),
+    set((s) => ({
+      round: s.round + 1,
+      phase: 'play',
+      assist: 0,
+      status: { text: '', progress: 0 },
+      action: null,
+      unlock: null,
+    })),
   setStatus: (text, progress) => set({ status: { text, progress } }),
   setPhase: (phase) => set({ phase, action: null }),
   hover: (hovered) => set({ hovered }),

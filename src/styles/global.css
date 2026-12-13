@@ -428,3 +428,81 @@ body:has(.nogl) {
 .hovertag[hidden] {
   display: none;
 } /* display:grid above would otherwise win over the hidden attribute */
+
+/* Rewards sheet */
+.rewards {
+  width: min(720px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  background: var(--surface, var(--bg));
+  color: var(--text);
+  border: 3px solid var(--text);
+  box-shadow: 6px 6px 0 var(--text);
+  padding: 18px 20px 22px;
+}
+.rewards::backdrop {
+  background: rgba(8, 12, 10, 0.62);
+}
+.rewards-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.rewards h1 {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  margin: 0;
+}
+.rewards h2 {
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  margin: 18px 0 8px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.swatch {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 104px;
+  min-height: 96px;
+  padding: 8px;
+  background: var(--bg);
+  color: var(--text);
+  border: 3px solid var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.swatch[aria-pressed='true'] {
+  outline: 4px solid var(--accent);
+  outline-offset: 2px;
+}
+.swatch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.swatch small {
+  font-size: 0.8em;
+}
+.chipcolor {
+  display: block;
+  width: 44px;
+  height: 32px;
+  border: 3px solid var(--text);
+}
+.cardprev {
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--text);
+  image-rendering: pixelated;
+  margin-bottom: 10px;
+}
+.unlock {
+  margin: 10px 0 0;
+  font-weight: 700;
+}

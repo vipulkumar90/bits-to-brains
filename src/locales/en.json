@@ -36,7 +36,8 @@
     "boot": "Powering up...",
     "follow": "Follow the data",
     "stop": "Stop tour",
-    "hint2": "Psst! The little LEDs, the battery and the ports are clickable too."
+    "hint2": "Psst! The little LEDs, the battery and the ports are clickable too.",
+    "rewards": "Rewards"
   },
   "parts": {
     "cpu": {
@@ -264,5 +265,40 @@
     "net": "The network socket: a cable from here goes to the internet.",
     "chipset": "The chipset is a traffic officer between the parts.",
     "bios": "The BIOS chip holds the first instructions the computer reads when it wakes up."
+  },
+  "rewards": {
+    "title": "Your collection",
+    "stars": "{{n}} of {{total}} stars",
+    "hint": "Win games to earn stars. Every star unlocks something new!",
+    "hats": "Bitsy's hats",
+    "boards": "Board colours",
+    "locked": "Needs {{n}} stars",
+    "share": "Share card",
+    "save": "Save picture",
+    "shareBtn": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied!",
+    "close": "Close",
+    "new": "New reward: {{name}}!",
+    "see": "See rewards",
+    "hat": {
+      "none": "No hat",
+      "party": "Party hat",
+      "cap": "Cap",
+      "wizard": "Wizard hat",
+      "crown": "Crown"
+    },
+    "pcb": {
+      "green": "Classic green",
+      "blue": "Ocean blue",
+      "sunset": "Sunset",
+      "sakura": "Sakura pink",
+      "gold": "Golden"
+    }
+  },
+  "card": {
+    "line": "I learned how a computer works!",
+    "sub": "by playing tiny games with a 3D motherboard",
+    "shareText": "I learned how a computer works with Bits to Brains!"
   }
 }

@@ -12,6 +12,8 @@ import type { ThreeElements } from '@react-three/fiber'
 import type { VoxelGrid } from './grid'
 import { meshVoxels, type MeshData } from './mesh'
 import { useStore } from '../state/store'
+import { useEquip } from '../game/progress'
+import { PCB_TINT } from '../game/rewards'
 
 // 3-step toon ramp, nearest-filtered: lighting becomes 3 flat bands, like old console shading.
 const ramp = new DataTexture(new Uint8Array([110, 190, 255]), 3, 1, RedFormat)
@@ -53,10 +55,11 @@ export function VoxelMesh({
   ...rest
 }: { grid: VoxelGrid; shadows?: boolean } & ThreeElements['group']) {
   const look = useStore((s) => s.look)
+  const { pcb } = useEquip()
   const geo = useMemo(() => {
-    const m = meshVoxels(grid, look)
+    const m = meshVoxels(grid, look, PCB_TINT[pcb])
     return { solid: toGeometry(m.solid), glow: m.glow.indices.length ? toGeometry(m.glow) : null }
-  }, [grid, look])
+  }, [grid, look, pcb])
   // Free GPU memory when the model goes away (geometry is ours, not R3F's).
   useEffect(() => () => (geo.solid.dispose(), geo.glow?.dispose()), [geo])
   return (

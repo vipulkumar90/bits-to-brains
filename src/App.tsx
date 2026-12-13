@@ -8,6 +8,7 @@ import { reducedMotion } from './game/progress'
 import { useTheme } from './theme/useTheme'
 import { PART_IDS, syncHash, useStore } from './state/store'
 import { sfx } from './game/sfx'
+import { Rewards } from './ui/Rewards'
 
 /** Cheap check: can this browser make a WebGL2 context at all? */
 const hasWebGL = () => {
@@ -79,6 +80,7 @@ export default function App() {
         <GameHud />
         <Dock />
         <HoverTag />
+        <Rewards />
       </div>
     </div>
   )
