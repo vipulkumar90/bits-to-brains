@@ -14,9 +14,9 @@ await p.getByRole('button', { name: /Zoom into the chip/ }).click()
 await p.waitForTimeout(500)
 await p.getByRole('button', { name: 'Flip the gate' }).click()
 await p.screenshot({ path: `${out}/lab-1.png` })
-await p.getByRole('tab', { name: /Gate/ }).click()
+await p.getByRole('button', { name: /Gate/ }).click()
 await p.screenshot({ path: `${out}/lab-2.png` })
-await p.getByRole('tab', { name: /Adder/ }).click()
+await p.getByRole('button', { name: /Adder/ }).click()
 await p.getByRole('button', { name: 'A3' }).click() // 5 -> 13
 await p.getByRole('button', { name: 'B3' }).click() // 3 -> 11 : 13 + 11 overflows 4 bits
 const status = await p.locator('dialog.lab .status').innerText()

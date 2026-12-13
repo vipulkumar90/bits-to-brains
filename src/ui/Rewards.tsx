@@ -18,6 +18,7 @@ export function Rewards() {
   const { hat, pcb } = useEquip()
   const dlg = useRef<HTMLDialogElement>(null)
   const cv = useRef<HTMLCanvasElement>(null)
+  const ready = useRef<Blob | null>(null) // rendered ahead so Share runs inside the tap (browsers drop share permission after an await)
   const [msg, setMsg] = useState('')
   const n = stars.length
 
@@ -42,7 +43,7 @@ export function Rewards() {
       sub: t('card.sub'),
       names,
       url,
-    })
+    }).then(() => cv.current?.toBlob((b) => (ready.current = b), 'image/png'))
   }, [open, stars, hat, pcb, t, url, i18n.language])
 
   const blob = () => new Promise<Blob | null>((res) => cv.current?.toBlob(res, 'image/png') ?? res(null))
@@ -56,15 +57,15 @@ export function Rewards() {
     URL.revokeObjectURL(a.href)
   }
   const share = async () => {
-    const b = await blob()
+    const b = ready.current ?? (await blob())
     if (!b) return
     const file = new File([b], 'bits-to-brains.png', { type: 'image/png' })
     const data = { files: [file], title: t('meta.title'), text: t('card.shareText'), url }
     try {
       if (navigator.canShare?.(data)) await navigator.share(data)
       else await save() // no share sheet (most desktops): save the picture instead
-    } catch {
-      /* cancelled */
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') await save() // share failed (not just cancelled): save the picture instead
     }
   }
   const copy = async () => {

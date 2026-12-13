@@ -81,6 +81,9 @@ function GateTab() {
         <BitBtn v={b} label="B" onClick={() => (sfx.tick(), setB(b ? 0 : 1))} />
         <span aria-hidden>→ {name} →</span>
         <BitBtn v={out} label={t('lab.out')} />
+        <span className="sr-only" role="status">
+          {`${name}(${a}, ${b}) = ${out}`}
+        </span>
       </div>
       <table className="truth">
         <thead>
@@ -161,16 +164,9 @@ export function Lab() {
           {t('rewards.close')}
         </button>
       </div>
-      <div className="row" role="tablist" aria-label={t('lab.title')}>
+      <div className="row">
         {TABS.map((k) => (
-          <button
-            key={k}
-            role="tab"
-            className="btn small"
-            aria-selected={tab === k}
-            aria-pressed={tab === k}
-            onClick={() => setTab(k)}
-          >
+          <button key={k} className="btn small" aria-pressed={tab === k} onClick={() => setTab(k)}>
             {t(`lab.tab.${k}`)}
           </button>
         ))}

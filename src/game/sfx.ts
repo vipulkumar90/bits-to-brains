@@ -46,6 +46,19 @@ export const sfx = {
 
 // --- Fan hum: one looping buffer; its volume and pitch follow how fast the fans spin. ---
 let hum: { src: AudioBufferSourceNode & { gainNode: GainNode }; on: boolean } | 'loading' | undefined
+function killHum() {
+  if (hum && hum !== 'loading') {
+    try {
+      hum.src.stop()
+    } catch {
+      /* already stopped */
+    }
+  }
+  if (hum !== 'loading') hum = undefined
+}
+// A hidden tab stops rendering, so nothing would fade the hum out: stop it right away.
+document.addEventListener('visibilitychange', () => document.hidden && killHum())
+
 /** level 0..1 (0 = silent). Cheap to call every frame. */
 export function fanHum(level: number) {
   const want = soundOn() && level > 0.02
@@ -64,6 +77,7 @@ export function fanHum(level: number) {
   }
   const h = hum
   const g = want ? 0.7 * Math.min(1, level) : 0
+  if (!want && h.src.gainNode.gain.value < 0.01) return killHum() // faded out: really stop the looping source
   h.src.gainNode.gain.value += (g - h.src.gainNode.gain.value) * 0.1 // glide: no clicks
   h.src.playbackRate.value = 0.7 + 0.6 * Math.min(1, level)
 }
@@ -73,17 +87,20 @@ export function fanHum(level: number) {
  * stay silent after a reload, so the first gesture wakes the audio engine and plays the power-up chime.
  */
 export function armAudio() {
-  const go = (e: Event) => {
-    removeEventListener('pointerdown', go, true)
-    removeEventListener('keydown', go, true)
-    if (!soundOn()) return
+  const EVENTS = ['pointerdown', 'touchend', 'click', 'keydown'] as const // touchend/click count as gestures on phones
+  const off = () => EVENTS.forEach((n) => removeEventListener(n, go, true))
+  function go(e: Event) {
+    if (!soundOn()) return // keep listening: Sound may be switched on later
     // The Sound button plays its own chime when it turns sound on; do not talk over someone switching it off.
-    if (e.target instanceof Element && e.target.closest('[data-sound-toggle]')) return
+    if (e.target instanceof Element && e.target.closest('[data-sound-toggle]')) return off()
     void load()
-      .then((m) => m.ZZFX.audioContext.resume())
-      .then(() => sfx.chime())
+      .then(async (m) => {
+        await m.ZZFX.audioContext.resume()
+        if (m.ZZFX.audioContext.state !== 'running') return // this event was not a gesture: try the next one
+        off()
+        sfx.chime()
+      })
       .catch(() => undefined)
   }
-  addEventListener('pointerdown', go, true)
-  addEventListener('keydown', go, true)
+  EVENTS.forEach((n) => addEventListener(n, go, true))
 }
